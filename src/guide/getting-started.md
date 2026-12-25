@@ -6,25 +6,27 @@ Blood is early pre-alpha. Its language and tools can change without backward com
 
 ## Installation
 
-Blood currently supports macOS 15 or newer on Apple Silicon and Linux on x86-64 or arm64. Linux installations need Clang 16 or newer; see the [platform requirements](https://github.com/anomalyco/blood#get-started) for CPU and C-library details. Windows support is experimental.
+Blood v0.0.22 supports macOS 15 or newer on Apple Silicon and Linux on x86-64 or arm64. Linux installations need Clang 16 or newer; see the [versioned platform requirements](https://github.com/anomalyco/blood/blob/v0.0.22/README.md#get-started) for CPU and C-library details. Windows support is experimental.
 
-On macOS and Linux, download the installer and inspect it before running it:
+On macOS and Linux, download the v0.0.22 installer and inspect it before running it:
 
 ```sh
-curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+curl -fsSLO https://github.com/anomalyco/blood/raw/v0.0.22/tools/install/install.sh
 ```
 
-Once you are satisfied with its contents, run:
+Once you are satisfied with its contents, install exactly v0.0.22:
 
 ```sh
-sh install.sh
+sh install.sh --version 0.0.22
 export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ```
 
+The final command should begin with `blood 0.0.22`. The installer verifies the release archive's checksum before installing it.
+
 The `export` applies only to the current terminal. Add it to your shell's startup configuration if you want `blood` on your `PATH` in future terminals.
 
-For Windows and alternative installation methods, follow the [official installation instructions](https://github.com/anomalyco/blood#get-started).
+For Windows and alternative installation methods, follow the [v0.0.22 installation instructions](https://github.com/anomalyco/blood/blob/v0.0.22/README.md#get-started).
 
 ## Creating a project
 
@@ -55,12 +57,7 @@ It also creates Git-related files and an `AGENTS.md` with instructions for codin
 After pinning the toolchain, `package.blood` looks like this:
 
 ```blood
-Package {
-    name: "hello"
-    version: "0.1.0"
-    entry: "hello.main"
-    toolchain: "0.0.22"
-}
+{{#include ../../examples/getting-started/package.blood}}
 ```
 
 The `entry` field tells `blood run` to start at the function `main` in the namespace `hello`. The `toolchain` field records the compiler version this package expects.
@@ -68,19 +65,7 @@ The `entry` field tells `blood run` to start at the function `main` in the names
 Open `main.blood`:
 
 ```blood
-namespace hello
-
-pub fn greet() -> str {
-    "hello from hello\n"
-}
-
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    std.sys.Stdio.write_out(greet())?
-}
-
-test "greets" {
-    assert greet() == "hello from hello\n"
-}
+{{#include ../../examples/getting-started/main.blood}}
 ```
 
 There is already quite a lot of Blood in these few lines:
@@ -150,13 +135,10 @@ pub fn greet() -> str {
 }
 ```
 
-Run `blood test` again. The test now fails because the program and its test disagree:
+Run `blood test` again. The test now fails because the program and its test disagree. Blood prints the newline characters inside the strings literally; in this abridged output we show them as `\n` to make the difference easier to read:
 
 ```text
-"hello from Blood
-" != "hello from hello
-"
-
+"hello from Blood\n" != "hello from hello\n"
 listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
 ```
 

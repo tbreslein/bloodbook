@@ -12,7 +12,7 @@
 - [Failures and Error Handling](guide/failures.md)
 - [Text, Bytes, and Slices](guide/text-and-bytes.md)
 - [Ownership and Views](guide/ownership.md)
-- [Testing Blood Programs](guide/testing.md)
+- [Testing Fundamentals](guide/testing.md)
 - [Effects and Services](guide/effects.md)
 - [Generics, Traits, and Refinement Types](guide/generics-and-refinements.md)
 - [Packages and Application Structure](guide/packages.md)
@@ -44,4 +44,4 @@
 
 - [Measurement First](performance/measurement.md)
 - [Profiling and Benchmarking](performance/profiling-and-benchmarking.md)
-- [Optimization](performance/optimization.md)
+- [Optimization Case Studies](performance/optimization.md)

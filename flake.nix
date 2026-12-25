@@ -148,6 +148,7 @@
               (mkBlood system pkgs)
               pkgs.git
               pkgs.mdbook
+              pkgs.lychee
               pkgs.curl
               pkgs.cacert
             ]

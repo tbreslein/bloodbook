@@ -1,0 +1,11 @@
+The Blood Book uses two licenses:
+
+- Prose and other documentation are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+  License text: https://creativecommons.org/licenses/by/4.0/legalcode
+  SPDX-License-Identifier: CC-BY-4.0
+
+- Blood source code and other executable examples are licensed under the MIT License.
+  See LICENSE-MIT.
+  SPDX-License-Identifier: MIT
+
+When sharing adapted prose, provide appropriate credit, link to CC BY 4.0, and indicate whether changes were made. This book is independent; attribution must not imply endorsement by the book's contributors or by Blood's developers.

@@ -1,14 +1,58 @@
 # The Blood Book
 
-A guided tutorial, language reference, and performance handbook for [Blood](https://blood-lang.org). The book currently targets Blood v0.0.22 and contains placeholder content.
+An independent guided tutorial, language reference, advanced companion, and performance handbook for [Blood](https://blood-lang.org). This repository is also a learning project: examples are developed and verified alongside the prose.
 
-## Build and preview
+**Status:** early construction. Most chapters are placeholders. The book currently targets **Blood v0.0.22**, which is early pre-alpha.
 
-Enter the Nix development shell, then run:
+## Read and preview
+
+Install Nix with flakes enabled, then either enter the shell directly:
 
 ```sh
-mdbook build
+nix develop
 mdbook serve --open
 ```
 
-Generated HTML is written to `book/`. Edit `src/SUMMARY.md` to change navigation and add chapters; all chapter content lives in ordinary Markdown files under `src/`.
+or allow the included direnv configuration:
+
+```sh
+direnv allow
+mdbook serve --open
+```
+
+To generate static HTML without starting the preview server:
+
+```sh
+mdbook build
+```
+
+The output is written to `book/`. Chapter sources are ordinary Markdown files under `src/`; `src/SUMMARY.md` controls navigation.
+
+## Verify changes
+
+```sh
+./scripts/check.sh
+```
+
+This runs the Blood example checks, the documented failure-and-fix workflow, an mdBook build, and local link checking. Continuous integration runs the same command on Linux.
+
+## Project documents
+
+- `PLAN.md` — audience, scope, milestones, source priorities, and version updates.
+- `CONTRIBUTING.md` — authoring conventions, example policy, and development workflow.
+- `AGENTS.md` — correctness and verification rules for coding agents.
+
+## Repository layout
+
+- `src/guide/` — sequential concepts and projects.
+- `src/reference/` — lookup-oriented material.
+- `src/advanced/` — representation, invariants, and platform boundaries.
+- `src/performance/` — measurement and optimization case studies.
+- `examples/` — executable Blood packages used by the prose.
+- `scripts/check.sh` — the complete local verification command.
+
+## License and attribution
+
+Prose is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code examples are licensed under the MIT License. See `LICENSE` and `LICENSE-MIT`.
+
+Blood is developed by [Anomaly](https://github.com/anomalyco/blood). This book is independent and is not official or normative Blood documentation. Upstream material used in the book must retain appropriate attribution and license notices.
