@@ -1,5 +1,5 @@
 {
-  description = "Tyxt — an Emacs-inspired code editor for agentic engineering";
+  description = "The Blood Book — a guide, reference, and performance handbook for Blood";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -147,6 +147,7 @@
             packages = [
               (mkBlood system pkgs)
               pkgs.git
+              pkgs.mdbook
               pkgs.curl
               pkgs.cacert
             ]
@@ -163,7 +164,7 @@
             };
 
             shellHook = ''
-              echo "Tyxt dev shell — $(blood --version | head -n 1)"
+              echo "Bloodbook dev shell — $(blood --version | head -n 1)"
             '';
           };
         }

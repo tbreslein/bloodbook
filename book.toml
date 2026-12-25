@@ -1,0 +1,8 @@
+[book]
+title = "The Blood Book"
+description = "A guided tutorial, language reference, and performance handbook for Blood."
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
