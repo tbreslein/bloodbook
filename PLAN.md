@@ -37,6 +37,8 @@ The advanced and performance parts assume working knowledge of the guide. The re
 
 Exercises are intentionally unsolved in the prose. Tested example projects may demonstrate relevant techniques, but the book does not promise a separate solution for every exercise.
 
+The reader-facing tone follows the canonical guidance in `CONTRIBUTING.md`: patient, conversational, direct, and similar in teaching spirit to the Rust books. Apply it when revising existing chapters as well as when drafting new ones.
+
 ## Editorial sources
 
 For version-specific behavior, use sources in this order:
@@ -61,7 +63,7 @@ A chapter does not become verified merely because `mdbook build` succeeds. mdBoo
 
 | Chapter | State | Evidence |
 | --- | --- | --- |
-| Getting Started | Reviewed | `./scripts/check.sh`; three independent review panels plus a final clean review |
+| Getting Started | Reviewed | `./scripts/check.sh`; technical review panels plus clean Rust-inspired tone review |
 | A First Project | Placeholder | Outline only |
 | All other linked chapters | Placeholder | Outline only |
 

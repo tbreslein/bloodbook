@@ -15,6 +15,7 @@ Read `PLAN.md` before changing scope or chapter structure and `CONTRIBUTING.md` 
 - Do not commit `book/` or `.blood/` output.
 - Do not duplicate standard-library signature inventories. Teach concepts and point to live inspection commands.
 - Preserve warnings about pre-alpha behavior, unaudited cryptography/TLS, FFI trust, and unsupported production claims.
+- Follow the Rust-inspired tone and voice defined in `CONTRIBUTING.md` for both new and existing reader-facing prose. Do not imitate Rust's exact wording or add forced folksiness.
 
 ## Writing workflow
 
