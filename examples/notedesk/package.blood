@@ -1,0 +1,6 @@
+Package {
+    name: "notedesk"
+    version: "0.1.0"
+    entry: "notedesk.main"
+    toolchain: "0.0.22"
+}

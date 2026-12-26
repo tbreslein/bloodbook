@@ -1,0 +1,9 @@
+namespace namingguide
+
+pub struct RequestOptions {
+    pub title: str,
+}
+
+pub fn main() -> u8 {
+    0
+}

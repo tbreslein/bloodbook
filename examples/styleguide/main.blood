@@ -1,0 +1,158 @@
+namespace styleguide
+
+pub struct Entry {
+    pub name: str,
+    pub ok: bool,
+}
+
+// ANCHOR: flags
+@derive(Copy, Eq)
+pub struct DoorFlags {
+    pub open: bool,
+    pub locked: bool,
+}
+// ANCHOR_END: flags
+
+// ANCHOR: state
+@derive(Copy, Eq)
+pub enum DoorState {
+    Open,
+    Closed,
+    Locked,
+}
+// ANCHOR_END: state
+
+// ANCHOR: cleanup_types
+@derive(Copy, Eq)
+pub struct StepError {
+    pub code: u64,
+}
+
+pub linear struct Scratch {
+    pub name: str,
+}
+
+priv fn Scratch.close(move scratch: Scratch) -> str {
+    let Scratch { name } = move scratch
+    "closed $name"
+}
+// ANCHOR_END: cleanup_types
+
+// ANCHOR: dense
+priv fn next_count_dense(values: Vec<u64>) -> u64 {
+    let count: u64 = values.len(); count += 1; return count
+}
+// ANCHOR_END: dense
+
+// ANCHOR: tail
+priv fn next_count(values: Vec<u64>) -> u64 {
+    let count = values.len()
+    count + 1
+}
+// ANCHOR_END: tail
+
+// ANCHOR: names_loop
+priv fn successful_names_loop(entries: Vec<Entry>) -> Vec<str> {
+    let names: Vec<str> = []
+    for entry in entries {
+        if entry.ok {
+            names.push(entry.name.clone())
+        }
+    }
+    names
+}
+// ANCHOR_END: names_loop
+
+// ANCHOR: names_comprehension
+priv fn successful_names(entries: Vec<Entry>) -> Vec<str> {
+    [entry.name.clone() for entry in entries if entry.ok]
+}
+// ANCHOR_END: names_comprehension
+
+priv fn describe_flags(flags: DoorFlags) -> str {
+    if flags.open && flags.locked {
+        "open and locked"
+    } else if flags.open {
+        "open"
+    } else if flags.locked {
+        "locked"
+    } else {
+        "closed"
+    }
+}
+
+// ANCHOR: state_qualified
+priv fn describe_state_qualified(state: DoorState) -> str {
+    match state {
+        DoorState.Open => "open",
+        DoorState.Closed => "closed",
+        DoorState.Locked => "locked",
+    }
+}
+// ANCHOR_END: state_qualified
+
+// ANCHOR: state_concise
+priv fn describe_state(state: DoorState) -> str {
+    match state {
+        .Open => "open",
+        .Closed => "closed",
+        .Locked => "locked",
+    }
+}
+
+priv fn selected_or_zero(selected: Option<u64>) -> u64 {
+    if selected is .Some(value) {
+        value
+    } else {
+        0
+    }
+}
+
+priv fn name_or_fallback(move selected: Option<str>) -> str {
+    match move selected {
+        .Some(name) => name,
+        .None => "anonymous",
+    }
+}
+// ANCHOR_END: state_concise
+
+// ANCHOR: cleanup
+priv fn run_step(succeed: bool, mut events: Vec<str>) fails { StepError } {
+    let scratch = Scratch { name: "temporary" }
+    defer events.push("finished")
+    errdefer events.push(Scratch.close(move scratch))
+    if !succeed {
+        fail StepError { code: 7 }
+    }
+    events.push(Scratch.close(move scratch))
+    events.push("worked")
+}
+// ANCHOR_END: cleanup
+
+// ANCHOR: section_helper
+priv fn with_section(mut output: str, title: str, body: (mut str) -> ()) {
+    output.push(title)
+    output.push("\n")
+    body(mut output)
+    output.push("end\n")
+}
+// ANCHOR_END: section_helper
+
+priv fn report(entries: Vec<Entry>) -> str {
+    let names = successful_names(entries)
+    let output = ""
+    with_section(mut output, "successful") { out =>
+        out.push(std.text.join(names, ", "))
+        out.push("\n")
+    }
+    output
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let entries: Vec<Entry> = [
+        Entry { name: "guide", ok: true },
+        Entry { name: "draft", ok: false },
+        Entry { name: "reference", ok: true },
+    ]
+    std.sys.Stdio.write_out(report(entries))?
+}

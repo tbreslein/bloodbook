@@ -1,0 +1,10 @@
+namespace shelfdesk
+
+pub fn report(book_count: u64, books_per_shelf: u64) -> str {
+    "inventory: ${shelfmath.describe(book_count, books_per_shelf)}"
+}
+
+test "report uses the library" {
+    assert report(9, 4) == "inventory: 3 shelves"
+    assert report(1, 4) == "inventory: 1 shelf"
+}

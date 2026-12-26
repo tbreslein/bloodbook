@@ -1,0 +1,111 @@
+namespace wordworks
+
+@timeout(ms: 5000)
+test "all waits for both arms and keeps their positions" {
+    provide { std.tasks.Tasks.Deterministic, std.tasks.SimClock } {
+        let (cache, archive) = both_sources()?
+        assert cache == "cache"
+        assert archive == "archive"
+    }
+}
+
+@timeout(ms: 5000)
+test "race returns the first result" {
+    provide { std.tasks.Tasks.Deterministic, std.tasks.SimClock } {
+        assert first_result()? == "cache"
+    }
+}
+
+@timeout(ms: 5000)
+test "virtual time lets a later arm win" {
+    provide { std.tasks.Tasks.Deterministic, std.tasks.SimClock } {
+        let winner = race {
+            available("slow", 50)?,
+            available("fast", 5)?,
+        }
+        assert winner == "fast"
+    }
+}
+
+@timeout(ms: 5000)
+test "race takes an early error but race_ok waits for success" {
+    provide { std.tasks.Tasks.Deterministic, std.tasks.SimClock } {
+        let early_error = try {
+            let _ = race {
+                unavailable("cache", 1)?,
+                available("archive", 10)?,
+            }
+            ""
+        } catch {
+            std.tasks.Cancelled {} => "cancelled",
+            Unavailable { source } => source,
+        }
+        assert early_error == "cache"
+        assert first_success()? == "archive"
+    }
+}
+
+@timeout(ms: 5000)
+test "race_ok returns the first source error when every arm fails" {
+    provide { std.tasks.Tasks.Deterministic, std.tasks.SimClock } {
+        let first = try {
+            let _ = race_ok {
+                unavailable("cache", 20)?,
+                unavailable("archive", 5)?,
+            }
+            ""
+        } catch {
+            std.tasks.Cancelled {} => "cancelled",
+            Unavailable { source } => source,
+        }
+        assert first == "cache"
+    }
+}
+
+@timeout(ms: 5000)
+test "a non-positive timeout does not run its body" {
+    provide { std.tasks.Tasks.Deterministic, std.tasks.SimClock } {
+        let timed_out = try {
+            with_timeout(std.time.millis(0)) {
+                assert false
+            }
+            false
+        } catch {
+            std.tasks.Timeout {} => true,
+        }
+        assert timed_out
+    }
+}
+
+@timeout(ms: 5000)
+test "a virtual deadline cancels and joins a slow source" {
+    provide { std.tasks.Tasks.Deterministic, std.tasks.SimClock } {
+        let timed_out = try {
+            let _ = with_timeout(std.time.millis(5)) {
+                available("archive", 50)?
+            }
+            false
+        } catch {
+            std.tasks.Timeout {} => true,
+            std.tasks.Cancelled {} => false,
+        }
+        assert timed_out
+    }
+}
+
+@timeout(ms: 5000)
+test "cancellation joins cleanup before the scope returns" {
+    provide { std.tasks.Tasks.Deterministic, std.tasks.SimClock } {
+        let events = std.sync.Channel.unbounded<str>()
+        scope {
+            let worker = fork {
+                defer { assert events.send("cleanup").is_ok() }
+                std.tasks.sleep(std.time.seconds(60))?
+                assert events.send("finished").is_ok()
+            }
+            std.tasks.Task.cancel(move worker)
+        }
+        std.sync.Channel.close(events)
+        assert std.sync.Channel.into_vec(move events) == ["cleanup"]
+    }
+}

@@ -1,0 +1,26 @@
+namespace fizzbuzz
+
+pub fn label(n: i64) -> str {
+    if n % 15 == 0 {
+        "FizzBuzz"
+    } else if n % 3 == 0 {
+        "Fizz"
+    } else if n % 5 == 0 {
+        "Buzz"
+    } else {
+        "$n"
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for n in 1i64..=15i64 {
+        std.sys.Stdio.write_out("${label(n)}\n")?
+    }
+}
+
+test "labels multiples and other numbers" {
+    assert label(1) == "1"
+    assert label(3) == "Fizz"
+    assert label(5) == "Buzz"
+    assert label(15) == "FizzBuzz"
+}

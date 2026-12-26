@@ -1,0 +1,38 @@
+namespace airlock
+
+pub const CAPACITY: u64 = 2
+
+pub fn admit(occupied: u64, arriving: u64) -> Option<u64> {
+    let total = occupied + arriving
+    if total <= CAPACITY {
+        .Some(total)
+    } else {
+        .None
+    }
+}
+
+priv fn admission_property(mut t: std.Tape) -> bool {
+    let occupied = t.uint_span(0, CAPACITY)
+    let arriving = t.uint_span(0, 4)
+    t.show("occupied", occupied)
+    t.show("arriving", arriving)
+
+    let total = occupied + arriving
+    match admit(occupied, arriving) {
+        .Some(after) => total <= CAPACITY && after == total,
+        .None => total > CAPACITY,
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let exact = match admit(0, 2) {
+        .Some(total) => "$total",
+        .None => "rejected",
+    }
+    let full = match admit(2, 1) {
+        .Some(total) => "$total",
+        .None => "rejected",
+    }
+    std.sys.Stdio.write_out("0 + 2: $exact\n")?
+    std.sys.Stdio.write_out("2 + 1: $full\n")?
+}

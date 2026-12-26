@@ -1,0 +1,50 @@
+namespace chapterdesk
+
+test "the initial frame shows the reading goal" {
+    let state = State { read: 0, goal: 3 }
+    let app = tui.TestApp.new_mono<Msg>(48, 9)
+    app.draw { mut v => draw(state, mut v) }
+    assert app.row(1) == " Reading goal"
+    assert app.row(3) == " Read 0 of 3 chapters"
+    assert app.row(7) == " 3 remaining; Enter adds, q quits"
+}
+
+test "Enter adds a chapter and redraws" {
+    let state = State { read: 0, goal: 3 }
+    let app = tui.TestApp.new_mono<Msg>(48, 9)
+    app.draw { mut v => draw(state, mut v) }
+    let .Some(index) = app.press(terminal.KEY_ENTER, 0) else {
+        assert false
+        return
+    }
+    assert update(mut state, app.rt.view.msgs[index]) is .Redraw
+    app.draw { mut v => draw(state, mut v) }
+    assert state.read == 1
+    assert app.contains("Read 1 of 3 chapters")
+    assert app.contains("2 remaining")
+}
+
+test "reset clears progress and redraws" {
+    let state = State { read: 2, goal: 3 }
+    assert update(mut state, .Reset) is .Redraw
+    assert state.read == 0
+    let app = tui.TestApp.new_mono<Msg>(48, 9)
+    app.draw { mut v => draw(state, mut v) }
+    assert app.contains("Read 0 of 3 chapters")
+    assert app.contains("3 remaining")
+}
+
+test "adding at or beyond the goal changes nothing" {
+    let state = State { read: 3, goal: 3 }
+    assert update(mut state, .Add) is .None
+    assert state.read == 3
+    let app = tui.TestApp.new_mono<Msg>(48, 9)
+    app.draw { mut v => draw(state, mut v) }
+    assert app.contains("Goal reached!")
+
+    let beyond = State { read: 4, goal: 3 }
+    assert update(mut beyond, .Add) is .None
+    assert beyond.read == 4
+    app.draw { mut v => draw(beyond, mut v) }
+    assert app.contains("Goal reached!")
+}

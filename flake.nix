@@ -151,14 +151,15 @@
               pkgs.lychee
               pkgs.curl
               pkgs.cacert
+              pkgs.lld
             ]
             ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
               pkgs.clang
-              pkgs.lld
             ];
 
             env = {
               SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+              BLOOD_WASM_LD = "${pkgs.lld}/bin/wasm-ld";
             } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
               BLOOD_CC = "${pkgs.clang}/bin/clang";
               BLOOD_LD = "${pkgs.lld}/bin/lld";

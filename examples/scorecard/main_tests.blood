@@ -1,0 +1,11 @@
+namespace scorecard
+
+test "valid scores propagate through the test" {
+    let score = parse_score("90")?
+    assert score == 90
+}
+
+test "dbg returns the parsed score" {
+    let score = dbg(parse_score("85")?)
+    assert score == 85
+}

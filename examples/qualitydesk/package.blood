@@ -1,0 +1,6 @@
+Package {
+    name: "qualitydesk"
+    version: "0.1.0"
+    entry: "qualitydesk.main"
+    toolchain: "0.0.22"
+}

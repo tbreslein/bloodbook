@@ -1,0 +1,40 @@
+namespace taskleaf
+
+test "a missing store starts empty" {
+    provide { std.sys.MemFs } {
+        assert load("/tasks.json")? == []
+        assert !std.sys.Fs.exists("/tasks.json")?
+    }
+}
+
+test "JSON saves and reloads owned tasks without temporary files" {
+    provide { std.sys.MemFs } {
+        let tasks: Vec<Task> = []
+        add_task(mut tasks, "Read \"derive\"")?
+        complete_task(mut tasks, 1)?
+        save("/tasks.json", tasks)?
+        assert std.sys.Fs.read_text("/tasks.json")? == "[{\"id\":1,\"title\":\"Read \\\"derive\\\"\",\"done\":true}]"
+        assert load("/tasks.json")? == tasks
+
+        let replacement: Vec<Task> = []
+        add_task(mut replacement, "Café")?
+        save("/tasks.json", replacement)?
+        assert load("/tasks.json")? == replacement
+        assert std.sys.Fs.list("/")?.len() == 1
+    }
+}
+
+test "malformed JSON remains a located failure" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("/tasks.json", "not JSON")?
+        let message = try {
+            let _ = load("/tasks.json")?
+            "unexpected success"
+        } catch {
+            std.json.Bad { .. } => "bad JSON",
+            std.sys.IoError { .. } | std.Malformed { .. } => "wrong failure",
+        }
+        assert message == "bad JSON"
+        assert std.sys.Fs.read_text("/tasks.json")? == "not JSON"
+    }
+}

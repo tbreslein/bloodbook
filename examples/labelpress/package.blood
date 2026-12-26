@@ -1,0 +1,6 @@
+Package {
+    name: "labelpress"
+    version: "0.1.0"
+    entry: "labelpress.main"
+    toolchain: "0.0.22"
+}

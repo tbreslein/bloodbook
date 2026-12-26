@@ -1,0 +1,17 @@
+namespace namingguide
+
+test "removal names state their order guarantees" {
+    // ANCHOR: removal
+    let ordered: Vec<str> = ["Ada", "Bo", "Cam", "Dee"]
+    let gone = ordered.remove(1)?
+    assert gone == "Bo"
+    assert ordered == ["Ada", "Cam", "Dee"]
+    assert (try ordered.remove(99)).is_err()
+
+    let swapped: Vec<str> = ["Ada", "Bo", "Cam", "Dee"]
+    let swapped_gone = swapped.swap_remove(1)?
+    assert swapped_gone == "Bo"
+    assert swapped == ["Ada", "Dee", "Cam"]
+    assert (try swapped.swap_remove(99)).is_err()
+    // ANCHOR_END: removal
+}

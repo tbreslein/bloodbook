@@ -1,0 +1,33 @@
+namespace shelfmath
+
+pub fn shelves_needed(book_count: u64, books_per_shelf: u64) -> Option<u64> {
+    if books_per_shelf == 0 {
+        .None
+    } else if book_count == 0 {
+        .Some(0)
+    } else {
+        .Some(1 + (book_count - 1) / books_per_shelf)
+    }
+}
+
+pub fn describe(book_count: u64, books_per_shelf: u64) -> str {
+    match shelves_needed(book_count, books_per_shelf) {
+        .Some(shelves) => "$shelves ${shelf_noun(shelves)}",
+        .None => "shelf capacity is unknown",
+    }
+}
+
+test "shelf counts include partial shelves" {
+    assert shelves_needed(0, 4) == .Some(0)
+    assert shelves_needed(1, 4) == .Some(1)
+    assert shelves_needed(8, 4) == .Some(2)
+    assert shelves_needed(9, 4) == .Some(3)
+    assert shelves_needed(9, 0) == .None
+}
+
+test "descriptions choose singular and plural nouns" {
+    assert describe(1, 4) == "1 shelf"
+    assert describe(9, 4) == "3 shelves"
+    assert describe(0, 4) == "0 shelves"
+    assert describe(9, 0) == "shelf capacity is unknown"
+}

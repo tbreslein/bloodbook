@@ -1,0 +1,7 @@
+Package {
+    name: "airlock"
+    version: "0.1.0"
+    entry: "airlock.main"
+    toolchain: "0.0.22"
+    test_deps: [Dep { name: "verify", source: .Blood }]
+}

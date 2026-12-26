@@ -1,0 +1,131 @@
+namespace airlock
+
+@derive(Copy, Eq, Hash, Show)
+pub enum Action {
+    OpenOuter,
+    OpenInner,
+    CloseOuter,
+    CloseInner,
+}
+
+@derive(Copy, Eq, Hash)
+pub struct Doors {
+    pub outer_open: bool,
+    pub inner_open: bool,
+}
+
+@derive(Copy)
+pub struct DoorModel {
+    pub interlock: bool,
+}
+
+impl verify.Model<Doors, Action> for DoorModel {
+    fn init(_m: Self, mut out: Vec<Doors>) {
+        out.push(Doors { outer_open: false, inner_open: false })
+    }
+
+    fn actions(m: Self, s: Doors, mut out: Vec<Action>) {
+        if !s.outer_open && (!s.inner_open || !m.interlock) {
+            out.push(.OpenOuter)
+        }
+        if !s.inner_open && (!s.outer_open || !m.interlock) {
+            out.push(.OpenInner)
+        }
+        if s.outer_open {
+            out.push(.CloseOuter)
+        }
+        if s.inner_open {
+            out.push(.CloseInner)
+        }
+    }
+
+    fn step(m: Self, s: Doors, a: Action) -> Option<Doors> {
+        match a {
+            .OpenOuter => if !s.outer_open && (!s.inner_open || !m.interlock) {
+                .Some(Doors { outer_open: true, ..s })
+            } else {
+                .None
+            },
+            .OpenInner => if !s.inner_open && (!s.outer_open || !m.interlock) {
+                .Some(Doors { inner_open: true, ..s })
+            } else {
+                .None
+            },
+            .CloseOuter => if s.outer_open {
+                .Some(Doors { outer_open: false, ..s })
+            } else {
+                .None
+            },
+            .CloseInner => if s.inner_open {
+                .Some(Doors { inner_open: false, ..s })
+            } else {
+                .None
+            },
+        }
+    }
+
+    fn check(_m: Self, s: Doors, mut broken: Vec<verify.FailureId>) {
+        if s.outer_open && s.inner_open {
+            broken.push(verify.FailureId.invariant("doors", .Custom("both_open")))
+        }
+    }
+}
+
+priv fn door_spec(interlock: bool) -> verify.Spec<DoorModel, Doors, Action, verify.Exact<DoorModel, Doors>> {
+    verify.spec<DoorModel, Doors, Action>(DoorModel { interlock })
+}
+
+test "admission accepts every exact fit" {
+    verify.property(.{
+        name: "airlock.admission",
+        seed: 38,
+        trials: 100,
+        regress: ["bt1_17_airlock.admission_39_2_0"],
+    }) { mut t =>
+        admission_property(mut t)
+    }
+}
+
+test "passing property trials produce sampled evidence" {
+    let proof = verify.check(.{ name: "airlock.sample", seed: 37, trials: 12 }) { mut t =>
+        admission_property(mut t)
+    }
+    assert proof is .Sampled { accepted: 12, rejected: 0, masked: 0 }
+}
+
+test "zero property trials are unknown" {
+    let proof = verify.check(.{ name: "airlock.empty", trials: 0 }) { mut t =>
+        admission_property(mut t)
+    }
+    assert proof is .Unknown { reason: .NoTrials, .. }
+}
+
+test "a broken interlock has a two-action counterexample" {
+    let spec = door_spec(false)
+    let found = spec.try_explore(.{ name: "airlock.bug" })
+    let .Violated { id, detail, witness: .Trace { steps, .. }, .. } = found.verdict else {
+        assert false
+        return
+    }
+    dbg(detail.clone())
+    dbg(steps.clone())
+    assert id.kind == .Custom("both_open")
+    assert detail == "airlock.bug breaks doors custom:both_open after 2 steps"
+    assert steps == [.OpenOuter, .OpenInner]
+}
+
+test "the interlock is exhaustively proved" {
+    let space = door_spec(true).explore(.{ name: "airlock.proof" })
+    assert space.states_len() == 3
+    assert space.generated_edges() == 4
+}
+
+test "a depth limit makes exploration bounded" {
+    let found = door_spec(true).try_explore(.{ name: "airlock.bound", max_depth: .Some(0) })
+    assert found.verdict is .Bounded {
+        states: 1,
+        edges: 0,
+        depth: 0,
+        reason: .MaxDepth,
+    }
+}

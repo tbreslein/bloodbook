@@ -1,0 +1,99 @@
+namespace taskleaf
+
+@derive(Eq, Show, std.Json)
+pub struct Task {
+    pub id: u64,
+    pub title: str,
+    pub done: bool,
+}
+
+@derive(Copy, Eq, Show)
+pub struct Summary {
+    pub total: u64,
+    pub done: u64,
+    pub open: u64,
+}
+
+@derive(Copy, Eq, Show)
+pub enum TaskError {
+    EmptyTitle,
+    UnknownTask { id: u64 },
+}
+
+pub fn add_task(mut tasks: Vec<Task>, move title: str) -> u64 fails { TaskError } {
+    let clean = title.trim().clone()
+    if clean.is_empty() {
+        fail .EmptyTitle
+    }
+    let id = tasks.len() + 1
+    tasks.push(Task { id, title: clean, done: false })
+    id
+}
+
+pub fn complete_task(mut tasks: Vec<Task>, id: u64) -> str fails { TaskError } {
+    for task in mut tasks {
+        if task.id == id {
+            task.done = true
+            return task.title.clone()
+        }
+    }
+    fail .UnknownTask { id }
+}
+
+pub fn summarize(tasks: Vec<Task>) -> Summary {
+    let done = 0u64
+    let open = 0u64
+    for task in tasks {
+        if task.done {
+            done += 1
+        } else {
+            open += 1
+        }
+    }
+    Summary { total: tasks.len(), done, open }
+}
+
+test "adding trims titles and assigns sequential identifiers" {
+    let tasks: Vec<Task> = []
+    assert add_task(mut tasks, "  Write the book  ")? == 1
+    assert add_task(mut tasks, "Review")? == 2
+    assert tasks[0].title == "Write the book"
+    assert !tasks[0].done
+    assert tasks[1].id == 2
+
+    assert (try add_task(mut tasks, "   ")) == .Err { error: TaskError.EmptyTitle }
+    assert tasks.len() == 2
+}
+
+test "completion is idempotent and unknown identifiers fail" {
+    let tasks: Vec<Task> = []
+    add_task(mut tasks, "Write")?
+    assert complete_task(mut tasks, 1)? == "Write"
+    assert complete_task(mut tasks, 1)? == "Write"
+    assert tasks[0].done
+    assert (try complete_task(mut tasks, 9)) == .Err {
+        error: TaskError.UnknownTask { id: 9 },
+    }
+}
+
+test "summary partitions every four-task completion state" {
+    for bits in 0u64..16 {
+        let remaining = bits
+        let tasks: Vec<Task> = []
+        let expected_done = 0u64
+        for id in 1u64..=4 {
+            let done = remaining % 2 == 1
+            remaining /= 2
+            tasks.push(Task { id, title: "task", done })
+            if done {
+                expected_done += 1
+            }
+        }
+
+        let summary = summarize(tasks)
+        assert summary.total == 4
+        assert summary.done == expected_done
+        assert summary.open == 4 - expected_done
+        assert summary.open + summary.done == summary.total
+    }
+}

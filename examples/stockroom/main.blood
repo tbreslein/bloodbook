@@ -1,0 +1,146 @@
+namespace stockroom
+
+priv fn total(weights: Vec<u64>) -> u64 {
+    let sum = 0u64
+    for weight in weights {
+        sum += weight
+    }
+    sum
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let weights: Vec<u64> = [4, 7, 5, 7]
+    std.sys.Stdio.write_out("${weights.len()} weighings, ${total(weights)} kg\n")?
+
+    let heavy = weights.filter { weight => weight >= 7 }
+    std.sys.Stdio.write_out("heavy weights:")?
+    for weight in heavy {
+        std.sys.Stdio.write_out(" $weight")?
+    }
+    std.sys.Stdio.write_out("\n")?
+
+    let stock = Map.new<u64, u64>()
+    stock.insert(101, 4)
+    stock.insert(102, 7)
+    stock.insert(103, 5)
+    stock.insert(102, 8)
+
+    std.sys.Stdio.write_out("stock:\n")?
+    let ids = stock.keys_view()
+    let stock_weights = stock.values_view()
+    for i in 0..stock.len() {
+        std.sys.Stdio.write_out("${ids[i]}: ${stock_weights[i]} kg\n")?
+    }
+
+    let inspected = Set.new<u64>()
+    inspected.insert(102)
+    inspected.insert(101)
+    inspected.insert(102)
+
+    std.sys.Stdio.write_out("inspected:")?
+    for id in inspected.items_view() {
+        std.sys.Stdio.write_out(" $id")?
+    }
+    std.sys.Stdio.write_out("\n")?
+
+    for weight in mut weights {
+        weight += 1
+    }
+    let adjusted_total = 0u64
+    for weight in move weights {
+        adjusted_total += weight
+    }
+    std.sys.Stdio.write_out("adjusted total: $adjusted_total kg\n")?
+}
+
+test "vectors look up, add, and remove" {
+    let weights: Vec<u64> = [4, 7, 5, 7]
+    assert weights.len() == 4
+    assert !weights.is_empty()
+    assert weights.contains(5)
+    assert !weights.contains(9)
+
+    assert weights[1] == 7
+    if weights.get_view(1) is .Some(weight) {
+        assert weight == 7
+    } else {
+        assert false
+    }
+    assert weights.get_view(4).is_none()
+
+    weights.push(9)
+    assert weights == [4, 7, 5, 7, 9]
+    assert weights.try_remove(1) == .Some(7)
+    assert weights == [4, 5, 7, 9]
+    assert weights.try_remove(4).is_none()
+
+    let empty = Vec.new<u64>()
+    assert empty.is_empty()
+}
+
+test "vector closures, comprehensions, and loops transform weights" {
+    let weights: Vec<u64> = [4, 7, 5, 7]
+    assert total(weights) == 23
+    assert weights.filter { weight => weight >= 7 } == [7, 7]
+
+    let heavy_adjusted = [weight + 1 for weight in weights if weight >= 7]
+    assert heavy_adjusted == [8, 8]
+
+    for weight in mut weights {
+        weight += 1
+    }
+    assert weights == [5, 8, 6, 8]
+    assert total(weights) == 27
+
+    let consumed_total = 0u64
+    for weight in move weights {
+        consumed_total += weight
+    }
+    assert consumed_total == 27
+}
+
+test "maps update values and shift remove preserves order" {
+    let stock = Map.new<u64, u64>()
+    assert stock.is_empty()
+    stock.insert(101, 4)
+    stock.insert(102, 7)
+    stock.insert(103, 5)
+    stock.insert(102, 8)
+
+    assert stock.len() == 3
+    assert stock.contains(102)
+    assert !stock.contains(999)
+    assert stock.lookup(102) == .Some(8)
+    assert stock.lookup(999).is_none()
+
+    let keys = stock.keys_view()
+    assert keys.len() == 3
+    assert keys[0] == 101
+    assert keys[1] == 102
+    assert keys[2] == 103
+
+    assert stock.remove(999).is_none()
+    assert stock.shift_remove(101) == .Some(4)
+    let remaining = stock.keys_view()
+    assert remaining.len() == 2
+    assert remaining[0] == 102
+    assert remaining[1] == 103
+}
+
+test "sets keep unique values in insertion order" {
+    let inspected = Set.new<u64>()
+    assert inspected.is_empty()
+    assert inspected.insert(102)
+    assert inspected.insert(101)
+    assert inspected.insert(103)
+    assert !inspected.insert(102)
+    assert inspected.len() == 3
+    assert inspected.contains(101)
+    assert !inspected.contains(999)
+
+    let items = inspected.items_view()
+    assert items.len() == 3
+    assert items[0] == 102
+    assert items[1] == 101
+    assert items[2] == 103
+}

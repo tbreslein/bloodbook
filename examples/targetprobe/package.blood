@@ -1,0 +1,8 @@
+Package {
+    name: "targetprobe"
+    version: "0.1.0"
+    entry: "targetprobe.main"
+    toolchain: "0.0.22"
+    caps: [.Stdio, .Scheduler]
+    ffi: Ffi { symbols: ["targetprobe_add"] }
+}

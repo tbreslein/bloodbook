@@ -1,0 +1,115 @@
+namespace taskleaf
+
+pub const USAGE: str = "usage: taskleaf add TITLE | list | done ID | summary"
+
+@derive(Eq, Show)
+pub enum CommandError {
+    Usage,
+    InvalidId { text: str },
+}
+
+pub fn store_path() -> str needs { std.sys.Env } {
+    std.sys.Env.var("TASKLEAF_FILE") ?? "taskleaf.json"
+}
+
+pub fn parse_id(text: str) -> u64 fails { CommandError } {
+    let id = try {
+        std.num.parse_u64(text)?
+    } catch {
+        std.Malformed { .. } | std.Overflow { .. } => fail CommandError.InvalidId { text: text.clone() },
+    }
+    if id == 0 {
+        fail CommandError.InvalidId { text: text.clone() }
+    }
+    id
+}
+
+priv fn list_output(tasks: Vec<Task>) -> str {
+    if tasks.is_empty() {
+        return "no tasks\n"
+    }
+    let out = ""
+    for task in tasks {
+        let mark = if task.done { "x" } else { " " }
+        out.push("${task.id} [$mark] ${task.title}\n")
+    }
+    out
+}
+
+pub fn execute(args: Vec<str>, path: str) -> str needs { std.sys.Fs } fails { CommandError, TaskError, std.sys.IoError, std.Malformed, std.json.Bad } {
+    let .Some(command) = args.get_view(0) else {
+        return "$USAGE\n"
+    }
+
+    if command == "add" {
+        if args.len() < 2 {
+            fail CommandError.Usage
+        }
+        let title = std.text.join(args.slice(1, args.len()), " ")
+        let tasks = load(path)?
+        let id = add_task(mut tasks, move title)?
+        let output = "added $id: ${tasks[tasks.len() - 1].title}\n"
+        save(path, tasks)?
+        output
+    } else if command == "list" {
+        if args.len() != 1 {
+            fail CommandError.Usage
+        }
+        list_output(load(path)?)
+    } else if command == "done" {
+        if args.len() != 2 {
+            fail CommandError.Usage
+        }
+        let id = parse_id(args[1])?
+        let tasks = load(path)?
+        let title = complete_task(mut tasks, id)?
+        save(path, tasks)?
+        "done $id: $title\n"
+    } else if command == "summary" {
+        if args.len() != 1 {
+            fail CommandError.Usage
+        }
+        let summary = summarize(load(path)?)
+        "summary: ${summary.total} total, ${summary.done} done, ${summary.open} open\n"
+    } else {
+        fail CommandError.Usage
+    }
+}
+
+pub fn run() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } {
+    let path = store_path()
+    try {
+        let output = execute(std.os.args(), path)?
+        std.sys.Stdio.write_out(output)?
+        0
+    } catch {
+        CommandError.Usage => {
+            std.sys.Stdio.eprintln(USAGE)
+            2
+        },
+        CommandError.InvalidId { text } => {
+            std.sys.Stdio.eprintln("taskleaf: invalid task ID: $text")
+            2
+        },
+        TaskError.EmptyTitle => {
+            std.sys.Stdio.eprintln("taskleaf: title cannot be empty")
+            2
+        },
+        TaskError.UnknownTask { id } => {
+            std.sys.Stdio.eprintln("taskleaf: no task $id")
+            2
+        },
+        std.sys.IoError { kind, path: failed_path } => {
+            std.sys.Stdio.eprintln("taskleaf: $failed_path: ${kind.message()}")
+            1
+        },
+        std.Malformed { at } => {
+            std.sys.Stdio.eprintln("taskleaf: $path: invalid UTF-8 at byte $at")
+            1
+        },
+        bad => {
+            std.sys.Stdio.eprintln("taskleaf: $path: invalid JSON: ${bad.format()}")
+            1
+        },
+    }
+}

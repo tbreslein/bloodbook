@@ -1,0 +1,6 @@
+Package {
+    name: "readinglog"
+    version: "0.1.0"
+    entry: "readinglog.main"
+    toolchain: "0.0.22"
+}

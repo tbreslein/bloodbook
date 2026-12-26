@@ -1,0 +1,9 @@
+Package {
+    name: "shelfdesk"
+    version: "0.1.0"
+    entry: "shelfdesk.main"
+    caps: [.Stdio]
+    deps: [
+        Dep { name: "shelfmath", source: .Path { path: "../shelfmath" }, caps: [] }
+    ]
+}

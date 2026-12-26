@@ -1,0 +1,97 @@
+namespace wordworks
+
+priv struct Unavailable {
+    source: str,
+}
+
+pub fn words_in(line: str) -> u64 {
+    let count = 0u64
+    for word in line.split(" ") {
+        if !word.is_empty() {
+            count += 1
+        }
+    }
+    count
+}
+
+pub fn count_lines(lines: Vec<str>) -> Vec<u64> needs { std.tasks.Tasks } {
+    std.tasks.par_map(lines, { line => words_in(line) })
+}
+
+pub fn scoped_total() -> u64 needs { std.tasks.Tasks } {
+    scope {
+        let first = fork { words_in("structured concurrency") }
+        let second = fork { words_in("tasks join before scopes return") }
+        let a = std.tasks.Task.join_ok(move first)
+        let b = std.tasks.Task.join_ok(move second)
+        a + b
+    }
+}
+
+pub fn collect_counts() -> u64 needs { std.tasks.Tasks } {
+    let ch = std.sync.Channel.unbounded<u64>()
+    let total = scope {
+        let producer = fork {
+            for count in [2u64, 5, 1] {
+                assert ch.send(count).is_ok()
+            }
+            std.sync.Channel.close(ch)
+        }
+        let sum = 0u64
+        loop {
+            match try ch.recv() {
+                .Ok(count) => sum += count,
+                .Err(_) => break,
+            }
+        }
+        std.tasks.Task.join_ok(move producer)
+        sum
+    }
+    assert std.sync.Channel.into_vec(move ch).is_empty()
+    total
+}
+
+priv fn available(source: str, delay_ms: i64) -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    std.tasks.sleep(std.time.millis(delay_ms))?
+    source.clone()
+}
+
+priv fn unavailable(source: str, delay_ms: i64) -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled, Unavailable } {
+    std.tasks.sleep(std.time.millis(delay_ms))?
+    fail Unavailable { source: source.clone() }
+}
+
+priv fn both_sources() -> (str, str) needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    all {
+        available("cache", 20)?,
+        available("archive", 5)?,
+    }
+}
+
+priv fn first_result() -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    race {
+        available("cache", 5)?,
+        available("archive", 20)?,
+    }
+}
+
+priv fn first_success() -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled, Unavailable } {
+    race_ok {
+        unavailable("cache", 1)?,
+        available("archive", 10)?,
+    }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.tasks.PoolTasks, std.sys.SystemStdio } {
+        let lines: Vec<str> = [
+            "structured concurrency",
+            "tasks join before scopes return",
+            "close",
+        ]
+        let counts = count_lines(lines)
+        std.sys.Stdio.write_out("line counts: ${counts[0]} ${counts[1]} ${counts[2]}\n")?
+        std.sys.Stdio.write_out("scoped total: ${scoped_total()}\n")?
+        std.sys.Stdio.write_out("channel total: ${collect_counts()}\n")?
+    }
+}

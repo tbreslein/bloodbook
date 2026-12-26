@@ -1,0 +1,16 @@
+namespace taskleaf
+
+pub fn load(path: str) -> Vec<Task> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let text = try {
+        std.sys.Fs.read_text(path)?
+    } catch {
+        std.sys.IoError { kind: .NotFound, .. } => "[]",
+        _ => ?,
+    }
+    std.json.decode<Vec<Task>>(text)?
+}
+
+pub fn save(path: str, tasks: Vec<Task>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let encoded = std.json.encode(tasks)
+    std.sys.Fs.write_atomic(path, std.bytes.of_str(encoded))?
+}

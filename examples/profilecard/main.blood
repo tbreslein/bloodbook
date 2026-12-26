@@ -1,0 +1,74 @@
+namespace profilecard
+
+@derive(Eq, Show, std.Json)
+pub struct Profile {
+    pub id: u64,
+    @std.Json(rename: "displayName")
+    pub name: str,
+    @std.Json(omit_empty)
+    pub bio: str,
+    @std.Json(omit_empty)
+    pub tags: Vec<str>,
+}
+
+pub fn describe_decode(text: str) -> str {
+    try {
+        let profile = std.json.decode<Profile>(text)?
+        "ok: ${profile.name}"
+    } catch {
+        std.json.Bad { at, field, expected, found } => {
+            let where = field ?? "<root>"
+            "at $at, field $where: expected $expected, found $found"
+        },
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let original = Profile { id: 7, name: "Ada", bio: "", tags: [] }
+    let encoded = std.json.encode(original)
+    std.sys.Stdio.write_out("encoded: $encoded\n")?
+
+    let decoded = try std.json.decode<Profile>(encoded)
+    match decoded {
+        .Ok(profile) => {
+            std.sys.Stdio.write_out("decoded: ${profile.name}\n")?
+            std.sys.Stdio.write_out("round trip: ${profile == original}\n")?
+            std.sys.Stdio.write_out("shown: $profile\n")?
+        },
+        .Err(bad) => {
+            std.sys.Stdio.write_out("could not decode our own JSON: $bad\n")?
+            return
+        },
+    }
+
+    let malformed = "{\"id\":7,\"displayName\":\"Ada\",\"tags\":\"none\"}"
+    std.sys.Stdio.write_out("malformed: ${describe_decode(malformed)}\n")?
+}
+
+test "empty fields are omitted and decode back to empty values" {
+    let original = Profile { id: 7, name: "Ada", bio: "", tags: [] }
+    let encoded = std.json.encode(original)
+    assert encoded == "{\"id\":7,\"displayName\":\"Ada\"}"
+
+    let decoded = std.json.decode<Profile>(encoded)?
+    assert decoded.bio == ""
+    assert decoded.tags == []
+    assert decoded == original
+}
+
+test "nonempty fields are retained through a round trip" {
+    let original = Profile {
+        id: 8,
+        name: "Grace",
+        bio: "Compiler pioneer",
+        tags: ["navy", "compilers"],
+    }
+    let encoded = std.json.encode(original)
+    assert encoded == "{\"id\":8,\"displayName\":\"Grace\",\"bio\":\"Compiler pioneer\",\"tags\":[\"navy\",\"compilers\"]}"
+    assert std.json.decode<Profile>(encoded)? == original
+}
+
+test "wrong JSON types produce a located failure" {
+    let malformed = "{\"id\":7,\"displayName\":\"Ada\",\"tags\":\"none\"}"
+    assert describe_decode(malformed) == "at 35, field tags: expected a list, found Token.Str"
+}

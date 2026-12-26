@@ -1,0 +1,6 @@
+Package {
+    name: "ferrydesk"
+    version: "0.1.0"
+    entry: "ferrydesk.main"
+    toolchain: "0.0.22"
+}

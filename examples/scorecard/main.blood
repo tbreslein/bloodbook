@@ -1,0 +1,29 @@
+namespace scorecard
+
+pub fn band(score: u64) -> str {
+    if score >= 90 {
+        "distinction"
+    } else if score >= 50 {
+        "pass"
+    } else {
+        "retry"
+    }
+}
+
+pub fn parse_score(text: str) -> u64 fails { std.Malformed, std.Overflow } {
+    std.num.parse_u64(text)?
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.Malformed, std.Overflow, std.sys.IoError } {
+    let high = parse_score("90")?
+    let low = parse_score("42")?
+    std.sys.Stdio.write_out("$high: ${band(high)}\n")?
+    std.sys.Stdio.write_out("$low: ${band(low)}\n")?
+}
+
+test "band boundaries" {
+    assert band(49) == "retry"
+    assert band(50) == "pass"
+    assert band(89) == "pass"
+    assert band(90) == "distinction"
+}

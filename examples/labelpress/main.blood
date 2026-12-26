@@ -1,0 +1,132 @@
+namespace labelpress
+
+pub fn character_count(s: str) -> u64 {
+    let count = 0u64
+    for _ in s.chars() {
+        count += 1
+    }
+    count
+}
+
+pub fn tag_payload(data: [u8]) -> [u8] from { data } {
+    data[4..]
+}
+
+pub fn make_label(name: str) -> std.bytes.Bytes {
+    let prefix: [u8; 5] = b"TAG: "
+    let out = std.bytes.Bytes.with_capacity(prefix.len() + name.len())
+    out.push_bytes(prefix)
+    out.push_str(name)
+    out
+}
+
+pub fn decode_label(data: [u8]) -> str fails { std.Malformed } {
+    std.text.from_utf8_slice(data)?
+}
+
+pub fn decode_for_display(data: [u8]) -> str {
+    try {
+        decode_label(data)?
+    } catch {
+        std.Malformed { at } => "invalid UTF-8 at byte $at",
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.Malformed, std.sys.IoError } {
+    let name = "Café"
+    std.sys.Stdio.write_out("$name: ${name.len()} bytes, ${character_count(name)} characters\n")?
+    std.sys.Stdio.write_out("é bytes: ${name.byte(3)} ${name.byte(4)}\n")?
+
+    let record: [u8; 7] = b"TAG:Ada"
+    let payload = tag_payload(record)
+    std.sys.Stdio.write_out("tag payload: ${decode_label(payload)?}\n")?
+
+    let copied: Vec<u8> = std.bytes.of_str(name)
+    copied.push_byte(33)
+    std.sys.Stdio.write_out("owned Vec copy: ${copied.to_str()?}; original: $name\n")?
+
+    let label = make_label(name)
+    std.sys.Stdio.write_out("copied from Bytes: ${label.to_str()?}\n")?
+    let moved_text = std.bytes.Bytes.into_str(move label)?
+    std.sys.Stdio.write_out("moved from Bytes: $moved_text\n")?
+
+    let invalid: [u8; 5] = [67, 97, 102, 195, 40]
+    std.sys.Stdio.write_out("${decode_for_display(invalid)}\n")?
+}
+
+test "text length counts bytes while chars counts scalar values" {
+    let name = "Café"
+    assert name.len() == 5
+    assert character_count(name) == 4
+    assert name.byte(0) == 67
+    assert name.byte(3) == 195
+    assert name.byte(4) == 169
+
+    assert name.is_char_boundary(3)
+    assert !name.is_char_boundary(4)
+    assert name.is_char_boundary(5)
+    assert name.floor_char_boundary(4) == 3
+    let short: view str = name[0..3]
+    let whole: view str = name[0..5]
+    assert short == "Caf"
+    assert whole == name
+}
+
+test "fixed arrays lend raw byte slices" {
+    let record: [u8; 7] = b"TAG:Ada"
+    assert record.len() == 7
+    assert record[0] == 84
+    assert std.bytes.is_valid_utf8(record)
+
+    let payload = tag_payload(record)
+    assert payload.len() == 3
+    assert payload == b"Ada"
+    assert decode_label(payload)? == "Ada"
+}
+
+test "Vec and Bytes own buffers and support copies and transfers" {
+    let spare = std.bytes.Bytes.with_capacity(32)
+    assert spare.is_empty()
+    assert spare.len() == 0
+
+    let name = "Café"
+    let copied: Vec<u8> = std.bytes.of_str(name)
+    copied.push_byte(33)
+    let copied_text = copied.to_str()?
+    copied.push_byte(63)
+    assert copied_text == "Café!"
+    assert copied.to_str()? == "Café!?"
+    assert copied[0..3] == b"Caf"
+    assert name == "Café"
+
+    let label = make_label(name)
+    assert label.len() == 10
+    let label_text = label.to_str()?
+    assert std.bytes.eq(label.view_range(5, label.len()), name)
+    label.push_byte(33)
+    assert label_text == "TAG: Café"
+    assert std.bytes.Bytes.into_str(move label)? == "TAG: Café!"
+}
+
+test "strict decoding reports malformed and truncated UTF-8" {
+    let invalid: [u8; 5] = [67, 97, 102, 195, 40]
+    assert !std.bytes.is_valid_utf8(invalid)
+    try {
+        let _ = decode_label(invalid)?
+        assert false
+    } catch {
+        std.Malformed { at: invalid_at } => assert invalid_at == 4,
+    }
+    assert decode_for_display(invalid) == "invalid UTF-8 at byte 4"
+    assert std.text.from_utf8_lossy(invalid) == "Caf�("
+
+    let truncated: [u8; 4] = [67, 97, 102, 195]
+    assert !std.bytes.is_valid_utf8(truncated)
+    assert (try decode_label(truncated)) == .Err { error: std.Malformed { at: 4 } }
+    try {
+        std.bytes.validate_utf8(truncated)?
+        assert false
+    } catch {
+        std.Malformed { at } => assert at == 4,
+    }
+}

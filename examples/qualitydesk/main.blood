@@ -1,0 +1,156 @@
+namespace qualitydesk
+
+pub type Percent = u64 where self <= 100
+
+pub fn Percent.to_u64(value: Percent) -> u64 {
+    value
+}
+
+impl Eq for Percent {
+    fn eq(a: Percent, b: Percent) -> bool {
+        a.to_u64() == b.to_u64()
+    }
+}
+
+impl Ord for Percent {
+    fn cmp(a: Percent, b: Percent) -> Ordering {
+        a.to_u64().cmp(b.to_u64())
+    }
+
+    fn unordered(value: Percent) -> bool {
+        false
+    }
+}
+
+@derive(Copy, Eq)
+pub struct Reading<T> {
+    id: u64,
+    value: T,
+}
+
+pub trait Acceptable {
+    fn acceptable(value: Self) -> bool;
+}
+
+impl Acceptable for u64 {
+    fn acceptable(value: u64) -> bool {
+        value >= 60 && value <= 100
+    }
+}
+
+impl Acceptable for Percent {
+    fn acceptable(value: Percent) -> bool {
+        value >= 60
+    }
+}
+
+pub fn larger<T: Ord>(move a: T, move b: T) -> T {
+    if a >= b {
+        a
+    } else {
+        b
+    }
+}
+
+pub fn count_acceptable<T: Acceptable>(readings: Vec<Reading<T>>) -> u64 {
+    let count = 0
+    for reading in readings {
+        if reading.value.acceptable() {
+            count += 1
+        }
+    }
+    count
+}
+
+pub fn no_reading<T>() -> Option<Reading<T>> {
+    .None
+}
+
+pub fn assess(percent: Percent) -> str {
+    if percent.acceptable() {
+        "pass at ${percent.to_u64()}"
+    } else {
+        "review at ${percent.to_u64()}"
+    }
+}
+
+pub fn assess_raw(raw: u64) -> str {
+    if Percent.check(raw) is .Some(percent) {
+        "1: ${assess(percent)}"
+    } else {
+        "1: invalid percentage $raw"
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let low: Percent = 40
+    let high: Percent = 85
+    let winner = larger(low, high)
+    let readings: Vec<Reading<Percent>> = [
+        Reading { id: 1, value: low },
+        Reading { id: 2, value: high },
+    ]
+
+    std.sys.Stdio.write_out("winner: ${winner.to_u64()}\n")?
+    std.sys.Stdio.write_out("accepted: ${count_acceptable(readings)} of ${readings.len()}\n")?
+    std.sys.Stdio.write_out("${assess_raw(59)}\n")?
+    std.sys.Stdio.write_out("${assess_raw(60)}\n")?
+    std.sys.Stdio.write_out("${assess_raw(120)}\n")?
+
+    let pending = no_reading<Percent>()
+    if pending.is_none() {
+        std.sys.Stdio.write_out("pending: no reading\n")?
+    }
+}
+
+test "larger infers its value type" {
+    assert larger(3u64, 2u64) == 3
+
+    let low: Percent = 40
+    let high: Percent = 85
+    assert larger(low, high) == 85
+    assert low < high
+    assert low != high
+}
+
+test "generic readings share acceptance policies" {
+    let raw_readings: Vec<Reading<u64>> = [
+        Reading { id: 1, value: 40 },
+        Reading { id: 2, value: 85 },
+        Reading { id: 3, value: 120 },
+    ]
+    assert count_acceptable(raw_readings) == 1
+
+    let low: Percent = 40
+    let high: Percent = 85
+    let readings: Vec<Reading<Percent>> = [
+        Reading { id: 1, value: low },
+        Reading { id: 2, value: high },
+    ]
+
+    assert count_acceptable(readings) == 1
+    assert Reading { id: 3, value: high } == Reading { id: 3, value: high }
+}
+
+test "return context or explicit arguments resolve empty readings" {
+    let raw_from_context: Option<Reading<u64>> = no_reading()
+    assert raw_from_context.is_none()
+
+    let raw_explicit = no_reading<u64>()
+    assert raw_explicit.is_none()
+
+    let from_context: Option<Reading<Percent>> = no_reading()
+    assert from_context.is_none()
+
+    let explicit = no_reading<Percent>()
+    assert explicit.is_none()
+}
+
+test "runtime checks admit only valid percentages" {
+    assert Percent.check(0) == .Some(0)
+    assert Percent.check(100) == .Some(100)
+
+    assert assess_raw(59) == "1: review at 59"
+    assert assess_raw(60) == "1: pass at 60"
+    assert assess_raw(101) == "1: invalid percentage 101"
+}

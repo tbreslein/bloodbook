@@ -1,0 +1,6 @@
+Package {
+    name: "stockroom"
+    version: "0.1.0"
+    entry: "stockroom.main"
+    toolchain: "0.0.22"
+}

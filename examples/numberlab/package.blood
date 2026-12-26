@@ -1,0 +1,6 @@
+Package {
+    name: "numberlab"
+    version: "0.1.0"
+    entry: "numberlab.main"
+    toolchain: "0.0.22"
+}

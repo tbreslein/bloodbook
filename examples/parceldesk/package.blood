@@ -1,0 +1,6 @@
+Package {
+    name: "parceldesk"
+    version: "0.1.0"
+    entry: "parceldesk.main"
+    toolchain: "0.0.22"
+}

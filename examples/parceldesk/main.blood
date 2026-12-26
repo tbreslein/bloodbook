@@ -1,0 +1,88 @@
+namespace parceldesk
+
+@derive(Copy, Eq)
+pub enum Delivery {
+    Waiting,
+    Routed(u64),
+    Delivered { day: u64 },
+}
+
+@derive(Copy)
+pub struct Parcel {
+    id: u64,
+    weight_grams: u64 = 500,
+    delivery: Delivery = .Waiting,
+}
+
+priv fn Parcel.is_heavy(parcel: Parcel) -> bool {
+    parcel.weight_grams >= 1000
+}
+
+priv fn Parcel.needs_long_route(parcel: Parcel) -> bool {
+    if parcel.delivery is .Routed(route) {
+        route >= 10
+    } else {
+        false
+    }
+}
+
+pub fn Delivery.describe(delivery: Delivery) -> str {
+    match delivery {
+        .Waiting => "waiting",
+        .Routed(route) if route >= 10 => "long route $route",
+        .Routed(route) => "route $route",
+        .Delivered { day } => "delivered on day $day",
+    }
+}
+
+priv fn Delivery.delivery_note(delivery: Delivery) -> str {
+    let .Delivered { day } = delivery else {
+        return "not delivered yet"
+    }
+    "arrived on day $day"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let waiting = Parcel { id: 1 }
+    let routed = Parcel { id: 2, delivery: .Routed(12) }
+    let delivered = Parcel { id: 3, delivery: .Delivered { day: 4 } }
+
+    std.sys.Stdio.write_out("1: ${waiting.delivery.describe()}\n")?
+    std.sys.Stdio.write_out("2: ${routed.delivery.describe()}\n")?
+    std.sys.Stdio.write_out("3: ${delivered.delivery.describe()}\n")?
+}
+
+test "struct defaults, shorthand, and updates" {
+    let standard = Parcel { id: 1 }
+    assert standard.id == 1
+    assert standard.weight_grams == 500
+    assert standard.delivery == .Waiting
+
+    let id: u64 = 2
+    let heavy = Parcel { id, weight_grams: 2000 }
+    assert heavy.id == 2
+    assert heavy.weight_grams == 2000
+
+    let routed = Parcel { id: 3, delivery: .Routed(12), ..heavy }
+    assert routed.id == 3
+    assert routed.weight_grams == 2000
+    assert routed.delivery == .Routed(12)
+    assert heavy.delivery == .Waiting
+}
+
+test "methods use fields and if is patterns" {
+    assert !Parcel { id: 1 }.is_heavy()
+    assert Parcel { id: 2, weight_grams: 1000 }.is_heavy()
+    assert !Parcel { id: 3 }.needs_long_route()
+    assert !Parcel { id: 4, delivery: .Routed(9) }.needs_long_route()
+    assert Parcel { id: 5, delivery: .Routed(10) }.needs_long_route()
+}
+
+test "matches cover states, guards, and let else" {
+    assert Delivery.Waiting.describe() == "waiting"
+    assert Delivery.Routed(9).describe() == "route 9"
+    assert Delivery.Routed(10).describe() == "long route 10"
+    assert Delivery.Delivered { day: 4 }.describe() == "delivered on day 4"
+    assert Delivery.Delivered { day: 4 }.delivery_note() == "arrived on day 4"
+    assert Delivery.Waiting.delivery_note() == "not delivered yet"
+}

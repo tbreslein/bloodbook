@@ -1,0 +1,107 @@
+namespace readinglog
+
+@derive(Copy, Eq)
+pub struct Bookmark {
+    page: u64,
+}
+
+pub fn entry_count(entries: Vec<str>) -> u64 {
+    entries.len()
+}
+
+pub fn add_entry(mut entries: Vec<str>, move entry: str) {
+    entries.push(move entry)
+}
+
+pub fn first_entry(entries: Vec<str>) -> view str from { entries } {
+    entries[0]
+}
+
+pub fn entry_tag(entry: str) -> view str from { entry } {
+    entry[0..4]
+}
+
+pub fn archive_entries(move entries: Vec<str>) -> u64 {
+    entries.len()
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let entries: Vec<str> = ["Read guide"]
+    std.sys.Stdio.write_out("entries: ${entry_count(entries)}\n")?
+
+    let draft = "Try a view"
+    add_entry(mut entries, move draft)
+    let first = first_entry(entries)
+    std.sys.Stdio.write_out("first: $first\n")?
+    std.sys.Stdio.write_out("tag: ${entry_tag(first)}\n")?
+
+    let saved = entries.get_cloned(0) ?? ""
+    entries.push("Clone owners")
+    std.sys.Stdio.write_out("saved copy: $saved\n")?
+    std.sys.Stdio.write_out("archived: ${archive_entries(move entries)} entries\n")?
+}
+
+test "read borrows and explicit call-site modes preserve their contracts" {
+    let entries: Vec<str> = ["Read guide"]
+    assert entry_count(entries) == 1
+    assert entries.len() == 1
+
+    let draft = "Try a view"
+    add_entry(mut entries, move draft)
+    assert entries == ["Read guide", "Try a view"]
+    assert archive_entries(move entries) == 2
+}
+
+test "returned slices and view holders borrow their lenders" {
+    let entries: Vec<str> = ["Borrow views", "Clone owners"]
+    let first = first_entry(entries)
+    assert first == "Borrow views"
+    assert entry_tag(first) == "Borr"
+
+    let selected: Vec<view str> = []
+    let second: view str = entries[1]
+    selected.push(first)
+    selected.push(second)
+    assert selected.len() == 2
+    assert selected[0] == "Borrow views"
+    assert selected[1] == "Clone owners"
+
+    entries.push("Move values")
+    assert entries.len() == 3
+}
+
+test "indexing and get_view borrow while cloning lookups own" {
+    let entries: Vec<str> = ["Ada"]
+    let indexed: view str = entries[0]
+    assert indexed == "Ada"
+    assert (entries.get_view(0) ?? "") == "Ada"
+    assert entries.get_view(1).is_none()
+
+    let cloned = entries.get_cloned(0) ?? ""
+    assert cloned == "Ada"
+    assert entries.get(0)? == "Ada"
+    assert entries.get_cloned(1).is_none()
+
+    entries.push("Bea")
+    assert cloned == "Ada"
+    assert entries == ["Ada", "Bea"]
+}
+
+test "cloning an owner preserves the original" {
+    let original: Vec<str> = ["Original"]
+    let duplicate = original.clone()
+    duplicate.push("Copy only")
+
+    assert original == ["Original"]
+    assert duplicate == ["Original", "Copy only"]
+    assert archive_entries(move duplicate) == 2
+    assert original.len() == 1
+}
+
+test "Copy values do not need clone or move" {
+    let original = Bookmark { page: 12 }
+    let duplicate = original
+    assert original == duplicate
+    assert original.page == 12
+    assert duplicate.page == 12
+}

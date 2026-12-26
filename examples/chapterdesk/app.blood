@@ -1,0 +1,40 @@
+namespace chapterdesk
+
+@derive(Copy, Eq)
+pub enum Msg { Add, Reset }
+
+@derive(Copy, Eq)
+pub struct State { read: u64, goal: u64 }
+
+pub fn update(mut state: State, msg: Msg) -> tui.Action {
+    match msg {
+        .Add => {
+            if state.read < state.goal {
+                state.read += 1
+                .Redraw
+            } else {
+                .None
+            }
+        }
+        .Reset => {
+            state.read = 0
+            .Redraw
+        }
+    }
+}
+
+pub fn draw(state: State, mut v: tui.View<Msg>) {
+    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>
+        v.text("Reading goal", .{ bold: true })
+        v.text("Read ${state.read} of ${state.goal} chapters", .{})
+        v.row(tui.Box { gap: 2 }) { mut v =>
+            v.button("add", "Add chapter", .Add)
+            v.button("reset", "Reset", .Reset)
+        }
+        if state.read >= state.goal {
+            v.text("Goal reached!", .{ bold: true })
+        } else {
+            v.text("${state.goal - state.read} remaining; Enter adds, q quits", .{ dim: true })
+        }
+    }
+}

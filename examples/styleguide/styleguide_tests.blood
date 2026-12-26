@@ -1,0 +1,91 @@
+namespace styleguide
+
+test "inference and tail expressions keep ordinary code direct" {
+    let values: Vec<u64> = [1, 2, 3]
+    assert next_count_dense(values) == 4
+    assert next_count(values) == 4
+
+    // ANCHOR: inference_cues
+    let empty: Vec<Entry> = []
+    assert empty.is_empty()
+    let exit_status = 0u8
+    assert exit_status == 0
+    // ANCHOR_END: inference_cues
+}
+
+test "a comprehension names the filtered and transformed result" {
+    let entries: Vec<Entry> = [
+        Entry { name: "guide", ok: true },
+        Entry { name: "draft", ok: false },
+        Entry { name: "reference", ok: true },
+    ]
+    let expected: Vec<str> = ["guide", "reference"]
+    assert successful_names_loop(entries) == expected
+    assert successful_names(entries) == expected
+}
+
+test "enums exclude contradictory door states" {
+    // ANCHOR: contradictory_flags
+    let flags = DoorFlags { open: true, locked: true }
+    assert describe_flags(flags) == "open and locked"
+    // ANCHOR_END: contradictory_flags
+
+    let state: DoorState = .Locked
+    assert describe_state_qualified(state) == "locked"
+    assert describe_state(state) == "locked"
+    assert describe_state(.Open) == "open"
+    assert selected_or_zero(.Some(9)) == 9
+    assert selected_or_zero(.None) == 0
+    let selected: Option<str> = .Some("Ada")
+    assert name_or_fallback(move selected) == "Ada"
+    assert name_or_fallback(.None) == "anonymous"
+}
+
+test "defer and errdefer clean up structured exits" {
+    let succeeded: Vec<str> = []
+    run_step(true, mut succeeded)?
+    assert succeeded == ["closed temporary", "worked", "finished"]
+
+    let failed: Vec<str> = []
+    let result = try run_step(false, mut failed)
+    assert result.is_err()
+    if result is .Err(error) {
+        assert error.code == 7
+    } else {
+        assert false
+    }
+    assert failed == ["closed temporary", "finished"]
+}
+
+test "callbacks scope a complete section" {
+    // ANCHOR: manual_section
+    let manual = ""
+    manual.push("successful\n")
+    manual.push("guide\n")
+    manual.push("end\n")
+    // ANCHOR_END: manual_section
+
+    // ANCHOR: callback_section
+    let configured = ""
+    with_section(mut configured, "successful") { out =>
+        out.push("guide\n")
+    }
+    // ANCHOR_END: callback_section
+    assert configured == manual
+}
+
+test "fluent configuration and struct update state their changes" {
+    // ANCHOR: fluent
+    let base = std.perf.stats.VerdictConfig.default()
+    let ship = base.with_confidence(990).with_min_effect(30)
+    assert ship.confidence_permille == 990
+    assert ship.min_effect_permille == 30
+    assert base.confidence_permille == 950
+    // ANCHOR_END: fluent
+
+    // ANCHOR: one_change
+    let one_change = std.perf.stats.VerdictConfig { min_effect_permille: 50, ..base }
+    assert one_change.min_effect_permille == 50
+    assert one_change.confidence_permille == base.confidence_permille
+    // ANCHOR_END: one_change
+}

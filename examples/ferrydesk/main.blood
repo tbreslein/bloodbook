@@ -1,0 +1,126 @@
+namespace ferrydesk
+
+@derive(Copy, Eq, Show)
+pub struct Overloaded {
+    kilograms: u64,
+}
+
+@derive(Copy, Eq, Show)
+pub enum BookingError {
+    NoPassengers,
+    TooManyPassengers { count: u64 },
+    UnknownDeck { deck: u64 },
+}
+
+@derive(Copy, Eq)
+pub struct Booking {
+    passengers: u64,
+    kilograms: u64,
+    deck: u64,
+}
+
+pub fn checked_load(kilograms: u64) -> u64 fails { Overloaded } {
+    if kilograms > 500 {
+        fail Overloaded { kilograms }
+    }
+    kilograms
+}
+
+pub fn checked_deck(deck: u64) -> u64 fails { BookingError } {
+    if deck == 1 || deck == 2 {
+        deck
+    } else {
+        fail .UnknownDeck { deck }
+    }
+}
+
+pub fn plan_booking(passengers: u64, kilograms: u64, deck: u64) -> Booking fails { Overloaded, BookingError } {
+    if passengers == 0 {
+        fail .NoPassengers
+    }
+    if passengers > 8 {
+        fail .TooManyPassengers { count: passengers }
+    }
+
+    Booking {
+        passengers,
+        kilograms: checked_load(kilograms)?,
+        deck: checked_deck(deck)?,
+    }
+}
+
+pub fn capped_load(kilograms: u64) -> u64 {
+    checked_load(kilograms) ?? 500
+}
+
+priv fn attempt_load(kilograms: u64) -> Result<u64, Overloaded> {
+    try checked_load(kilograms)
+}
+
+pub fn booking_note(passengers: u64, kilograms: u64, deck: u64) -> str fails { BookingError } {
+    try {
+        let booking = plan_booking(passengers, kilograms, deck)?
+        "deck ${booking.deck}: ${booking.passengers} passengers, ${booking.kilograms} kg"
+    } catch {
+        Overloaded { kilograms: rejected } => "overloaded: $rejected kg (limit 500)",
+        BookingError.NoPassengers => "no passengers",
+        BookingError.TooManyPassengers { count } => "too many passengers: $count",
+        _ => ?,
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { BookingError, std.sys.IoError } {
+    std.sys.Stdio.write_out("${booking_note(2, 240, 1)?}\n")?
+    std.sys.Stdio.write_out("${booking_note(2, 650, 1)?}\n")?
+    std.sys.Stdio.write_out("${booking_note(0, 240, 1)?}\n")?
+    std.sys.Stdio.write_out("${booking_note(9, 240, 1)?}\n")?
+    std.sys.Stdio.write_out("capacity estimate: ${capped_load(650)} kg\n")?
+}
+
+test "load failures become results and defaults" {
+    assert checked_load(500)? == 500
+    assert attempt_load(240) == .Ok { value: 240 }
+    assert attempt_load(650) == .Err { error: Overloaded { kilograms: 650 } }
+    assert capped_load(240) == 240
+    assert capped_load(650) == 500
+
+    let missing_deck: Option<u64> = .None
+    assert (missing_deck ?? 1) == 1
+}
+
+test "booking propagates failures from its helpers" {
+    let booking = plan_booking(2, 240, 1)?
+    assert booking == Booking { passengers: 2, kilograms: 240, deck: 1 }
+
+    try {
+        let _ = plan_booking(0, 240, 1)?
+        assert false
+    } catch {
+        BookingError.NoPassengers => assert true,
+        _ => assert false,
+    }
+
+    try {
+        let _ = plan_booking(9, 240, 1)?
+        assert false
+    } catch {
+        BookingError.TooManyPassengers { count } => assert count == 9,
+        _ => assert false,
+    }
+
+    try {
+        let _ = plan_booking(2, 650, 1)?
+        assert false
+    } catch {
+        Overloaded { kilograms } => assert kilograms == 650,
+        _ => assert false,
+    }
+}
+
+test "catch recovers or repropagates by variant" {
+    assert booking_note(2, 240, 2)? == "deck 2: 2 passengers, 240 kg"
+    assert booking_note(2, 650, 1)? == "overloaded: 650 kg (limit 500)"
+    assert booking_note(0, 240, 1)? == "no passengers"
+    assert booking_note(9, 240, 1)? == "too many passengers: 9"
+    assert (try booking_note(2, 240, 9)) == .Err { error: .UnknownDeck { deck: 9 } }
+}

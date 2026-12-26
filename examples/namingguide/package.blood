@@ -1,0 +1,6 @@
+Package {
+    name: "namingguide"
+    version: "0.1.0"
+    entry: "namingguide.main"
+    toolchain: "0.0.22"
+}

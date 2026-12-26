@@ -1,0 +1,99 @@
+namespace taskleaf
+
+priv fn arguments(args: Vec<str>) needs { std.sys.Env.TestControl } {
+    for arg in args {
+        std.sys.Env.Test.push_arg(arg)
+    }
+}
+
+test "the command workflow shares one memory store and captured output" {
+    provide { std.sys.MemFs, std.sys.Env.Test, std.sys.Stdio.Capture } {
+        std.sys.Env.Test.set("TASKLEAF_FILE", "/tasks.json")
+
+        arguments(["add", "Write", "the", "book"])
+        assert run() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "added 1: Write the book\n"
+        std.sys.Stdio.Capture.clear_stdout()
+        std.sys.Env.Test.clear_args()
+
+        arguments(["add", "Review"])
+        assert run() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "added 2: Review\n"
+        std.sys.Stdio.Capture.clear_stdout()
+        std.sys.Env.Test.clear_args()
+
+        arguments(["done", "1"])
+        assert run() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "done 1: Write the book\n"
+        std.sys.Stdio.Capture.clear_stdout()
+        std.sys.Env.Test.clear_args()
+
+        arguments(["list"])
+        assert run() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "1 [x] Write the book\n2 [ ] Review\n"
+        std.sys.Stdio.Capture.clear_stdout()
+        std.sys.Env.Test.clear_args()
+
+        arguments(["summary"])
+        assert run() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "summary: 2 total, 1 done, 1 open\n"
+        assert std.sys.Stdio.Capture.stderr_text()? == ""
+        assert std.sys.Fs.read_text("/tasks.json")? == "[{\"id\":1,\"title\":\"Write the book\",\"done\":true},{\"id\":2,\"title\":\"Review\",\"done\":false}]"
+    }
+}
+
+test "usage and input errors have deterministic status and output" {
+    provide { std.sys.MemFs, std.sys.Env.Test, std.sys.Stdio.Capture } {
+        assert run() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "$USAGE\n"
+        std.sys.Stdio.Capture.clear_stdout()
+        std.sys.Env.Test.clear_args()
+
+        arguments(["unknown"])
+        assert run() == 2
+        assert std.sys.Stdio.Capture.stdout_text()? == ""
+        assert std.sys.Stdio.Capture.stderr_text()? == "$USAGE\n"
+        std.sys.Stdio.Capture.clear_stderr()
+        std.sys.Env.Test.clear_args()
+
+        arguments(["add", "   "])
+        assert run() == 2
+        assert std.sys.Stdio.Capture.stderr_text()? == "taskleaf: title cannot be empty\n"
+        assert !std.sys.Fs.exists("taskleaf.json")?
+        std.sys.Stdio.Capture.clear_stderr()
+        std.sys.Env.Test.clear_args()
+
+        arguments(["done", "zero"])
+        assert run() == 2
+        assert std.sys.Stdio.Capture.stderr_text()? == "taskleaf: invalid task ID: zero\n"
+    }
+}
+
+test "an unknown task does not rewrite the store" {
+    provide { std.sys.MemFs, std.sys.Env.Test, std.sys.Stdio.Capture } {
+        std.sys.Env.Test.set("TASKLEAF_FILE", "/tasks.json")
+        let tasks: Vec<Task> = []
+        add_task(mut tasks, "Keep me")?
+        save("/tasks.json", tasks)?
+        let before = std.sys.Fs.read_text("/tasks.json")?
+
+        arguments(["done", "9"])
+        assert run() == 2
+        assert std.sys.Stdio.Capture.stdout_text()? == ""
+        assert std.sys.Stdio.Capture.stderr_text()? == "taskleaf: no task 9\n"
+        assert std.sys.Fs.read_text("/tasks.json")? == before
+    }
+}
+
+test "bad stored JSON is reported without rewriting it" {
+    provide { std.sys.MemFs, std.sys.Env.Test, std.sys.Stdio.Capture } {
+        std.sys.Env.Test.set("TASKLEAF_FILE", "/tasks.json")
+        std.sys.write_text("/tasks.json", "not JSON")?
+
+        arguments(["list"])
+        assert run() == 1
+        assert std.sys.Stdio.Capture.stdout_text()? == ""
+        assert std.sys.Stdio.Capture.stderr_text()? == "taskleaf: /tasks.json: invalid JSON: expected a list, found Token.Other at byte 0\n"
+        assert std.sys.Fs.read_text("/tasks.json")? == "not JSON"
+    }
+}

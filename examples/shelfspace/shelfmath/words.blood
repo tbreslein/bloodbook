@@ -1,0 +1,9 @@
+namespace shelfmath
+
+priv fn shelf_noun(count: u64) -> str {
+    if count == 1 {
+        "shelf"
+    } else {
+        "shelves"
+    }
+}
