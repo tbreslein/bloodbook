@@ -88,13 +88,13 @@ A chapter does not become verified merely because `mdbook build` succeeds. mdBoo
 | Common Traps and Current Gaps | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
 | Memory and Data Layout | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
 | Linear Resources and Cleanup | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Contracts and Totality | Verified | Draft complete; mirror-backed `./scripts/check.sh`; contract traps, static refusal, specialized totality probes; deeper review pending |
-| Foreign Function Interface | Verified | Draft complete; mirror-backed `./scripts/check.sh`; C import/callback, generated header and C host export, undeclared-FFI refusal; deeper review pending |
-| WebAssembly | Verified | Draft complete; mirror-backed `./scripts/check.sh`; freestanding build, memory/import/export ABI, Node.js host execution; deeper review pending |
-| Safe SIMD and Low-Level Programming | Verified | Draft complete; mirror-backed `./scripts/check.sh`; scalar/vector tail parity, bounds and overflow traps, proof inspection; deeper review pending |
-| Measurement First | Verified | Draft complete; mirror-backed `./scripts/check.sh`; shared workload, correctness tests, deterministic allocation counters; deeper review pending |
-| Profiling and Benchmarking | Verified | Draft complete; mirror-backed `./scripts/check.sh`; allocation profiles, benchmark run, saved comparisons for `perf-lab`; deeper review pending |
-| Optimization Case Studies | Verified | Draft complete; mirror-backed `./scripts/check.sh`; split-versus-streaming workload with tests, profile, and benchmark evidence; deeper review pending |
+| Contracts and Totality | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; multi-clause, read-only, failure-path, totality, and Ord proof probes; review loops clean |
+| Foreign Function Interface | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; errno failure, nullable CStr, C callback, generated header, C host export/trap, undeclared-FFI probes; review loops clean |
+| WebAssembly | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; freestanding build, import/export ABI, Node.js host memory growth and trap handling; review loops clean |
+| Safe SIMD and Low-Level Programming | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; scalar/vector parity, saturating/wrapping arithmetic, load/lane bounds traps, proof inspection; review loops clean |
+| Measurement First | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; shared workload, correctness tests, deterministic allocation/copy counters and Span; review loops clean |
+| Profiling and Benchmarking | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; allocation profiles, benchmark run, saved comparisons and help checks for `perf-lab`; review loops clean |
+| Optimization Case Studies | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; split-versus-streaming workload with tests, profile, benchmark, and allocation evidence; review loops clean |
 
 Update this table whenever a chapter changes state. During a Blood version update, move affected chapters back to **Drafted** until their behavior is revalidated, then restore **Verified**. Restore **Reviewed** only after a fresh independent review. This table is the marker required by the version-update procedure below.
 
