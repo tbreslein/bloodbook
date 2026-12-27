@@ -102,7 +102,7 @@ Cloning inline text needs no new text allocation. Cloning static text doesn't ne
 
 ### The 24-byte clone crosses the boundary
 
-Change only the input to the 24-letter string `abcdefghijklmnopqrstuvwx`, and call the same restricted helper. The complete package keeps that experiment as a separate entry point:
+Change only the input to the 24-letter string `abcdefghijklmnopqrstuvwx`, and call the same restricted helper. The complete package keeps that experiment as a separate entry point. From the repository root, run:
 
 ```sh
 cd examples/memory-and-layout

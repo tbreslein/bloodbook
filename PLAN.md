@@ -63,38 +63,38 @@ A chapter does not become verified merely because `mdbook build` succeeds. mdBoo
 
 | Chapter | State | Evidence |
 | --- | --- | --- |
-| Getting Started | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| A First Project | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Values, Functions, and Control Flow | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Structs, Enums, and Pattern Matching | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Collections and Iteration | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Failures and Error Handling | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Text, Bytes, and Slices | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Ownership and Views | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Testing Fundamentals | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Effects and Services | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Generics, Traits, and Refinement Types | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Packages and Application Structure | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Structured Concurrency | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Property Testing and Model Checking | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Compile-Time Derivation | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Building a Complete Application | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| UI and Platform Targets | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Language Reference | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Standard Library | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Command-Line Tools | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Style and Idioms | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Naming and API Conventions | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Common Traps and Current Gaps | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Memory and Data Layout | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Linear Resources and Cleanup | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
-| Contracts and Totality | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; multi-clause, read-only, failure-path, totality, and Ord proof probes; review loops clean |
-| Foreign Function Interface | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; errno failure, nullable CStr, C callback, generated header, C host export/trap, undeclared-FFI probes; review loops clean |
-| WebAssembly | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; freestanding build, import/export ABI, Node.js host memory growth and trap handling; review loops clean |
-| Safe SIMD and Low-Level Programming | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; scalar/vector parity, saturating/wrapping arithmetic, load/lane bounds traps, proof inspection; review loops clean |
-| Measurement First | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; shared workload, correctness tests, deterministic allocation/copy counters and Span; review loops clean |
-| Profiling and Benchmarking | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; allocation profiles, benchmark run, saved comparisons and help checks for `perf-lab`; review loops clean |
-| Optimization Case Studies | Verified | Deepening pass complete; mirror-backed `./scripts/check.sh`; split-versus-streaming workload with tests, profile, benchmark, and allocation evidence; review loops clean |
+| Getting Started | Reviewed | `./scripts/check.sh`; technical review panels plus clean Rust-inspired tone review; v0.0.25 migration technical/editorial re-review clean |
+| A First Project | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews; v0.0.25 migration technical/editorial re-review clean |
+| Values, Functions, and Control Flow | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews; v0.0.25 migration technical/editorial re-review clean |
+| Structs, Enums, and Pattern Matching | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews; v0.0.25 migration technical/editorial re-review clean |
+| Collections and Iteration | Reviewed | `./scripts/check.sh`; clean second-panel correctness, teaching, and reproducibility reviews; closure/comprehension scope retained deliberately; v0.0.25 migration technical/editorial re-review clean |
+| Failures and Error Handling | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews; v0.0.25 migration technical/editorial re-review clean |
+| Text, Bytes, and Slices | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews; v0.0.25 migration technical/editorial re-review clean |
+| Ownership and Views | Reviewed | `./scripts/check.sh`; clean technical panel and final sequential-reproducibility review; v0.0.25 migration technical/editorial re-review clean |
+| Testing Fundamentals | Reviewed | `./scripts/check.sh`; clean technical panel and final reader-order/cache review; v0.0.25 migration technical/editorial re-review clean |
+| Effects and Services | Reviewed | `./scripts/check.sh`; clean technical panel and final service-model review; v0.0.25 migration technical/editorial re-review clean |
+| Generics, Traits, and Refinement Types | Reviewed | `./scripts/check.sh`; clean technical panel and final raw/refined-state review; v0.0.25 migration technical/editorial re-review clean |
+| Packages and Application Structure | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews; v0.0.25 migration technical/editorial re-review clean |
+| Structured Concurrency | Reviewed | `./scripts/check.sh`; clean technical panel and final scheduler/defer reviews; v0.0.25 migration technical/editorial re-review clean |
+| Property Testing and Model Checking | Reviewed | Fresh-cache mirror-backed `./scripts/check.sh`; clean technical panel and final verification review; v0.0.25 migration technical/editorial re-review clean |
+| Compile-Time Derivation | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews; v0.0.25 migration technical/editorial re-review clean |
+| Building a Complete Application | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical panel and final workflow/coverage reviews; v0.0.25 migration technical/editorial re-review clean |
+| UI and Platform Targets | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical panel and final UI/target review; v0.0.25 migration technical/editorial re-review clean |
+| Language Reference | Reviewed | Mirror-backed `./scripts/check.sh` and focused service/runtime probes; clean final reference review; v0.0.25 migration technical/editorial re-review clean |
+| Standard Library | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews; v0.0.25 migration technical/editorial re-review clean |
+| Command-Line Tools | Reviewed | Mirror-backed `./scripts/check.sh` with parsed JSON probes; clean final CLI review; v0.0.25 migration technical/editorial re-review clean |
+| Style and Idioms | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews; v0.0.25 migration technical/editorial re-review clean |
+| Naming and API Conventions | Reviewed | Mirror-backed `./scripts/check.sh`; clean final naming review and canonical vocabulary dedup; v0.0.25 migration technical/editorial re-review clean |
+| Common Traps and Current Gaps | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews; v0.0.25 migration technical/editorial re-review clean |
+| Memory and Data Layout | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical and editorial review loop |
+| Linear Resources and Cleanup | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical and editorial review loop |
+| Contracts and Totality | Reviewed | Mirror-backed `./scripts/check.sh`; multi-clause, read-only, failure-path, totality, and Ord proof probes; review loops clean |
+| Foreign Function Interface | Reviewed | Mirror-backed `./scripts/check.sh`; errno failure, nullable CStr, C callback, generated header, C host export/trap, undeclared-FFI probes; review loops clean |
+| WebAssembly | Reviewed | Mirror-backed `./scripts/check.sh`; freestanding build, import/export ABI, Node.js host memory growth and trap handling; review loops clean |
+| Safe SIMD and Low-Level Programming | Reviewed | Mirror-backed `./scripts/check.sh`; scalar/vector parity, saturating/wrapping arithmetic, load/lane bounds traps, proof inspection; review loops clean |
+| Measurement First | Reviewed | Mirror-backed `./scripts/check.sh`; shared workload, correctness tests, deterministic allocation/copy counters and Span; review loops clean |
+| Profiling and Benchmarking | Reviewed | Mirror-backed `./scripts/check.sh`; allocation profiles, benchmark run, saved comparisons and help checks for `perf-lab`; review loops clean |
+| Optimization Case Studies | Reviewed | Mirror-backed `./scripts/check.sh`; split-versus-streaming workload with tests, profile, benchmark, and allocation evidence; review loops clean |
 
 Update this table whenever a chapter changes state. During a Blood version update, move affected chapters back to **Drafted** until their behavior is revalidated, then restore **Verified**. Restore **Reviewed** only after a fresh independent review. This table is the marker required by the version-update procedure below.
 
@@ -102,7 +102,7 @@ Update this table whenever a chapter changes state. During a Blood version updat
 
 ### 1. Foundation
 
-**Status:** complete. Getting Started and A First Project are Verified on Blood v0.0.25 (re-review pending), and the supporting infrastructure has passed independent review.
+**Status:** complete. Getting Started and A First Project are Reviewed on Blood v0.0.25, and the supporting infrastructure has passed independent review.
 
 - Establish the editorial and source policies.
 - Add the checked Getting Started example and intentional-failure scenario.

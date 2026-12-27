@@ -36,7 +36,7 @@ The `move` parameter makes `release` a **consuming terminal operation**. Destruc
 
 ### See the refusal
 
-Start with the complete package and append this test:
+Make a scratch copy of `examples/linear-resources`, and in its `main.blood` append this test:
 
 ```blood
 test "a forgotten ticket" {
@@ -46,7 +46,7 @@ test "a forgotten ticket" {
 }
 ```
 
-Run `blood check`. The diagnostic below is abridged to the refusal and binding:
+Run `blood check` in the scratch copy. The diagnostic below is abridged to the refusal, binding, and hint:
 
 ```text
 [access] rejected linear_not_consumed: linear value `ticket` must be consumed before scope exit ...
@@ -310,7 +310,7 @@ Here is the complete package source, including all nine passing tests:
 {{#include ../../examples/linear-resources/main.blood}}
 ```
 
-Run the ordinary checks and program:
+From the repository root, return to the original example directory and run the ordinary checks and program:
 
 ```sh
 cd examples/linear-resources

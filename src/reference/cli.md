@@ -64,7 +64,13 @@ blood --db .blood/review-store --store-branch review check
 blood --db .blood/review-store --store-branch review map --sig
 ```
 
-In v0.0.25, an explicit `blood test --store-branch ...` is refused with `test: --store-branch cannot be used with \`test\` because it tests a captured checkout on the default \`main\` store branch`. Use a store on its ordinary default branch without `--store-branch` for tests in this version. Also distinguish `--store-branch` from `blood pkg add --branch`, which selects a dependency's Git branch.
+In v0.0.25, an explicit `blood test --store-branch ...` is refused with:
+
+```text
+test: --store-branch cannot be used with `test` because it tests a captured checkout on the default `main` store branch
+```
+
+Use a store on its ordinary default branch without `--store-branch` for tests in this version. Also distinguish `--store-branch` from `blood pkg add --branch`, which selects a dependency's Git branch.
 
 ## Check, lint, and test
 
@@ -122,7 +128,7 @@ Running a program is an observation step, not a substitute for tests or finish g
 | Trap in a built program or `blood run` | 101 |
 | Failed test run, including a native test that traps | 1 |
 | Test selection matches no tests | 2 |
-| Frozen test detects a checkout different from its accepted head | 2 |
+| Frozen test with a checkout different from its accepted head (tests the snapshot) | 0 |
 
 These cases distinguish an application's outcome from the CLI's selection and validation failures. A native test reports an uncaught failure or trap as a failed test with status 1 rather than exposing the built program's 101. See [Failures and Error Handling](../guide/failures.md) for recovery boundaries and the [Language Reference](language.md#typed-failures-and-traps) for the trap model.
 
