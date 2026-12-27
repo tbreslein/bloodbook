@@ -2,6 +2,8 @@ namespace perflab
 
 pub const SAMPLE: str = "10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160"
 
+priv const COPY_SEED: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64, 6u64, 7u64, 8u64]
+
 pub fn sum_split(text: str) -> u64 {
     let total = 0u64
     for part in text.split(",") {
@@ -79,6 +81,21 @@ test "streaming parser performs no heap allocations" {
     let split_after = std.perf.heap_allocs()
     assert split_sum == sum
     assert split_after > split_before
+}
+
+test "Span captures elapsed time, allocations, bytes, and copies" {
+    let span = std.perf.Span.begin()
+    let text: str = ""
+    text.push("0123456789abcdefghijklmnopqrstuvwxyz")
+    let cow: Vec<u64> = COPY_SEED
+    cow[0] = 99u64
+    let delta = std.perf.Span.end(move span)
+    assert text.len() == 36
+    assert cow.len() == 8 && cow[0] == 99u64
+    assert delta.allocs >= 1u64
+    assert delta.heap_bytes >= 64u64
+    assert delta.buffer_copies >= 1u64
+    assert delta.elapsed_ns <= std.perf.now_ns()
 }
 
 pub fn baseline_main() -> u8 {

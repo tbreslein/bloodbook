@@ -2,7 +2,7 @@
 
 Performance work starts with a question about a workload, not with a faster-looking implementation. We need a representative input, a result we can check, a baseline, and a measurement whose meaning we understand. A change that reduces one counter may leave another unchanged, and a change that looks faster in one sample may be noise or may not preserve the answer.
 
-The shared `perflab` package for the next three chapters sums a comma-separated list of decimal integers. It has a straightforward baseline using `str.split` and a streaming implementation that reads bytes directly. We'll use it first to establish correctness and deterministic allocation counts, then to benchmark and profile the same workload.
+The shared `perflab` package for the next three chapters sums a comma-separated list of decimal integers. It has a straightforward baseline using `str.split` and a streaming implementation that reads bytes directly. We'll use it first to establish correctness and deterministic counters for allocations and copies, then to benchmark and profile the same workload.
 
 ## Define the workload and its answer
 
@@ -114,7 +114,30 @@ test "streaming parser performs no heap allocations" {
 }
 ```
 
-The program also records the difference around each call and prints it:
+`std.perf.heap_allocs()` counts allocations this thread has made so far. `heap_bytes()` reports cumulative allocated bytes, and `buffer_copies()` counts buffer-copy operations. These counters are per-thread and cumulative; take a reading before the call and another after it to measure a span. `std.perf.now_ns()` is a monotonic clock for elapsed time, not wall-clock time and not a comparison against another machine. `std.perf.Span` packages those readings into one linear handle so a scope can be measured consistently and cannot be left half-open.
+
+A third test uses `std.perf.Span.begin()` and `Span.end(move span)` to collect `elapsed_ns`, `allocs`, `heap_bytes`, and `buffer_copies` in one `SpanDelta`:
+
+```blood
+test "Span captures elapsed time, allocations, bytes, and copies" {
+    let span = std.perf.Span.begin()
+    let text: str = ""
+    text.push("0123456789abcdefghijklmnopqrstuvwxyz")
+    let cow: Vec<u64> = COPY_SEED
+    cow[0] = 99u64
+    let delta = std.perf.Span.end(move span)
+    assert text.len() == 36
+    assert cow.len() == 8 && cow[0] == 99u64
+    assert delta.allocs >= 1u64
+    assert delta.heap_bytes >= 64u64
+    assert delta.buffer_copies >= 1u64
+    assert delta.elapsed_ns <= std.perf.now_ns()
+}
+```
+
+The allocated `str` exercises allocation and heap bytes; mutating a copy of the static `Vec<u64>` seed forces a buffer copy into writable storage, so `buffer_copies` becomes nonzero. The mutation is a controlled way to observe a copy counter, not an optimization recommendation. The test reads the elapsed time without relying on a wall-clock threshold.
+
+The program also records the difference around each parser call and prints it:
 
 ```text
 split 1360 allocs 2; stream 1360 allocs 0
@@ -133,11 +156,9 @@ blood run
 ```text
 ok: check
 ok: 0 lint findings
-ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0
 split 1360 allocs 2; stream 1360 allocs 0
 ```
-
-`std.perf.heap_allocs()` counts allocations this thread has made so far. `heap_bytes()` reports cumulative allocated bytes, and `buffer_copies()` counts buffer-copy operations. These counters are per-thread and cumulative; take a reading before the call and another after it to measure a span. `std.perf.now_ns()` is a monotonic clock for elapsed time, not wall-clock time and not a comparison against another machine.
 
 Use the right counter for the question. A function can allocate many small blocks while copying no bytes, or copy one large buffer with a single allocation. If the question is “does this parser allocate?”, an allocation count of zero answers it. If the question is “is it faster?”, you still need a workload and a timing or instruction comparison, because avoiding allocation does not guarantee that the remaining code is cheaper.
 
@@ -169,7 +190,7 @@ The budget is a regression check, not an optimization. Removing a documented all
 
 ## Complete example source
 
-The complete `main.blood` includes both parsers, the allocation tests, the printing `main`, the two profiling entries, and the benchmark functions used in the next chapters:
+The complete `main.blood` includes both parsers, the correctness, allocation, and `Span` tests, the printing `main`, the two profiling entries, and the benchmark functions used in the next chapters:
 
 ```blood
 {{#include ../../examples/perf-lab/main.blood}}

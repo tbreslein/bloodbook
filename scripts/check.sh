@@ -1277,7 +1277,7 @@ assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx64.bitmask(m: simd<boo
 # Performance workbench: deterministic counters, allocation profiles, and benchmarks.
 assert_exact "$tmp/perf-lab.check" "$tmp/check.expected" "perf-lab blood check"
 assert_exact "$tmp/perf-lab.lint" "$tmp/lint.expected" "perf-lab blood lint"
-printf 'ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0\n' > "$tmp/perf-lab-test.expected"
+printf 'ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n' > "$tmp/perf-lab-test.expected"
 assert_exact "$tmp/perf-lab.test" "$tmp/perf-lab-test.expected" "perf-lab blood test"
 printf 'split 1360 allocs 2; stream 1360 allocs 0\n' > "$tmp/perf-lab-run.expected"
 assert_exact "$tmp/perf-lab.run" "$tmp/perf-lab-run.expected" "perf-lab program output"
