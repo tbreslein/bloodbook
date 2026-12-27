@@ -76,3 +76,19 @@ test "wrapping vector add is modular while checked add traps" {
 priv fn wrap_lane_add(a: simd<u8, 16>, b: simd<u8, 16>) -> simd<u8, 16> {
     a + b
 }
+
+test "saturating vector arithmetic clamps instead of wrapping or trapping" {
+    let high = std.simd.u8x16.splat(250u8)
+    let addend = std.simd.u8x16.splat(10u8)
+    let low = std.simd.u8x16.splat(5u8)
+    let maxes: [u8; 16] = [255; 16]
+    let zeros: [u8; 16] = [0; 16]
+    assert std.simd.u8x16.sat_add(high, addend).to_array() == maxes
+    assert std.simd.u8x16.sat_sub(low, addend).to_array() == zeros
+}
+
+pub fn lane_oob_main() {
+    let v = std.simd.u8x16.splat(7u8)
+    let i = std.num.parse_u64("16") ?? 0
+    let _ = std.simd.u8x16.lane(v, i)
+}

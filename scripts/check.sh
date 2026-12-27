@@ -1232,7 +1232,7 @@ assert_exact "$tmp/wasm-lab-host.log" "$tmp/wasm-lab-host.expected" "wasm-lab Ja
 # Safe SIMD: compare scalar/vector tails, observe bounds and checked-lane traps, and inspect proofs.
 assert_exact "$tmp/simd-lab.check" "$tmp/check.expected" "simd-lab blood check"
 assert_exact "$tmp/simd-lab.lint" "$tmp/lint.expected" "simd-lab blood lint"
-printf 'ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n' > "$tmp/simd-lab-test.expected"
+printf 'ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n' > "$tmp/simd-lab-test.expected"
 assert_exact "$tmp/simd-lab.test" "$tmp/simd-lab-test.expected" "simd-lab blood test"
 printf 'simd 13, scalar 13\n' > "$tmp/simd-lab-run.expected"
 assert_exact "$tmp/simd-lab.run" "$tmp/simd-lab-run.expected" "simd-lab program output"
@@ -1244,6 +1244,10 @@ status=0
 (cd "$tmp/work/simd-lab" && blood run simdlab.overflow_main > "$tmp/simd-overflow.log" 2>&1) || status=$?
 assert_status "$status" 101 "simd-lab checked lane overflow trap"
 assert_contains "$tmp/simd-overflow.log" 'blood trap: integer_overflow in simdlab:simdlab.overflow_main at main.blood:64' "simd-lab overflow trap line"
+status=0
+(cd "$tmp/work/simd-lab" && blood run simdlab.lane_oob_main > "$tmp/simd-lane-oob.log" 2>&1) || status=$?
+assert_status "$status" 101 "simd-lab out-of-bounds lane trap"
+assert_contains "$tmp/simd-lane-oob.log" 'blood trap: bounds_check in simdlab:simdlab.lane_oob_main at main.blood:93: index 16 out of bounds for len 16' "simd-lab lane trap line"
 status=0
 (cd "$tmp/work/simd-lab" && blood profile simdlab.count_lower --prove > "$tmp/simd-prove.log" 2>&1) || status=$?
 assert_status "$status" 0 "simd-lab prove inspection"
@@ -1262,6 +1266,10 @@ assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.store(v: simd<u8, 16>
 assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.store_slice(v: simd<u8, 16>, mut dst: [u8], at: u64) = @intrinsic("simd_store_slice")' "simd u8x16 store_slice signature"
 assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.lane(v: simd<u8, 16>, i: u64) -> u8 = @intrinsic("simd_lane")' "simd u8x16 lane signature"
 assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.load_tail(bytes: [u8], at: u64, pad: u8) -> simd<u8, 16> requires at <= bytes.len' "simd u8x16 load_tail signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.sat_add(a: simd<u8, 16>, b: simd<u8, 16>) -> simd<u8, 16> = @intrinsic("simd_sat_add")' "simd u8x16 sat_add signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.sat_sub(a: simd<u8, 16>, b: simd<u8, 16>) -> simd<u8, 16> = @intrinsic("simd_sat_sub")' "simd u8x16 sat_sub signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.select(m: simd<bool, 16>, t: simd<u8, 16>, f: simd<u8, 16>) -> simd<u8, 16> = @intrinsic("simd_select")' "simd u8x16 select signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.in_range(v: simd<u8, 16>, lo: u8, hi: u8) -> simd<bool, 16> requires lo <= hi' "simd u8x16 in_range signature"
 assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx16.bitmask(m: simd<bool, 16>) -> u32 = @intrinsic("simd_movemask")' "simd boolx16 bitmask signature"
 assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx32.bitmask(m: simd<bool, 32>) -> u32 = @intrinsic("simd_movemask")' "simd boolx32 bitmask signature"
 assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx64.bitmask(m: simd<bool, 64>) -> u64 = @intrinsic("simd_movemask")' "simd boolx64 bitmask signature"

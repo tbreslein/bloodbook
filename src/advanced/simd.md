@@ -2,7 +2,7 @@
 
 Blood's `simd<T, N>` vectors hold `N` lanes of type `T`, and their arithmetic and comparison operators work lane by lane. The important part for this chapter is what they do not require: there is no `unsafe` keyword around a vector load, lane extraction, or mask operation. Loads and stores check their bounds, lane extraction checks its index, and arithmetic keeps the same checked behavior as scalars. The type and the operations make the vector shape explicit while Blood keeps ordinary safety rules in force.
 
-We'll count lowercase ASCII bytes with a 16-lane `u8` vector and compare it against a scalar loop. We'll handle a partial final chunk with `load_tail`, turn a comparison into a mask, count matching lanes with `popcount`, and deliberately cross two boundaries—an out-of-bounds load and a checked lane overflow—to see the traps. Then we'll inspect the loop obligations and generated code with `blood profile`.
+We'll count lowercase ASCII bytes with a 16-lane `u8` vector and compare it against a scalar loop. We'll handle a partial final chunk with `load_tail`, turn a comparison into a mask, count matching lanes with `popcount`, and compare checked, wrapping, and saturating arithmetic. Then we'll deliberately cross three safety boundaries—an out-of-bounds load, a checked lane overflow, and an out-of-range lane index—to see the traps, and inspect loop obligations and generated code with `blood profile`.
 
 ## A package and a scalar reference
 
@@ -109,6 +109,26 @@ blood trap: integer_overflow in simdlab:simdlab.overflow_main at main.blood:64
 
 It also exits with status **101**. If modular lane arithmetic is the intended operation, write `std.simd.u8x16.wrapping_add(a, b)` or place the operation under `@overflow(wrap)` deliberately. Checked vector addition does not silently wrap just because it runs several lanes at once, and integer lane division still traps on zero.
 
+Saturating arithmetic is a third, explicit choice. The example's fourth test checks `std.simd.u8x16.sat_add` and `sat_sub`: adding `10` to every lane of `250` clamps each lane to `255`, and subtracting `10` from `5` clamps to `0`. Neither operation traps or wraps; the helper name states the intended result. Choose among checked operators (`+` and friends), `wrapping_add`/`wrapping_sub` or `@overflow(wrap)`, and `sat_add`/`sat_sub` according to the domain, and keep a scalar or lane-by-lane test for the boundary values.
+
+Lane extraction is checked too. `std.simd.u8x16.lane(v, i)` returns lane `i` only for `i < 16`; otherwise it traps. The example keeps this deliberately out-of-range entry point:
+
+```blood
+pub fn lane_oob_main() {
+    let v = std.simd.u8x16.splat(7u8)
+    let i = std.num.parse_u64("16") ?? 0
+    let _ = std.simd.u8x16.lane(v, i)
+}
+```
+
+Running `blood run simdlab.lane_oob_main` exits with status **101** and this abridged trap line:
+
+```text
+blood trap: bounds_check in simdlab:simdlab.lane_oob_main at main.blood:93: index 16 out of bounds for len 16
+```
+
+The diagnostic includes the failed index and lane count. Use `to_array()` when you need every lane as an array; keep runtime lane indices inside the vector width.
+
 ## Read bounds information and generated code
 
 `blood profile` helps separate what the compiler proved from what remains a runtime check. The `--prove` option reports loop obligations before machine code is generated; `--fn SUBSTR --asm` shows the machine instructions for a selected function.
@@ -145,13 +165,13 @@ The declarations show the shape-specific namespaces: `std.simd.u8x16`, `std.simd
 
 ## Complete example and observed output
 
-The complete `main.blood` includes both implementations, the two deliberate trap entry points, `main`, and three passing tests:
+The complete `main.blood` includes both implementations, the three deliberate trap entry points, `main`, and four passing tests:
 
 ```blood
 {{#include ../../examples/simd-lab/main.blood}}
 ```
 
-The second test builds a vector from an array, asks which lanes are in `65..=90`, and combines the mask with `select` to keep matching lanes and replace the rest with zero. `from_array` and `to_array` convert between `simd<u8, 16>` and `[u8; 16]`; both observations are useful when checking a small vector by hand. The `select` helper works for every vector shape and mask width, while `in_range` is a convenience provided by the byte companions. The third test calls `std.simd.u8x16.wrapping_add` and a helper annotated `@overflow(wrap)`, checking that both wrap every lane of `255 + 1` to zero while `overflow_main` still traps without wrapping.
+The second test builds a vector from an array, asks which lanes are in `65..=90`, and combines the mask with `select` to keep matching lanes and replace the rest with zero. `from_array` and `to_array` convert between `simd<u8, 16>` and `[u8; 16]`; both observations are useful when checking a small vector by hand. The `select` helper works for every vector shape and mask width, while `in_range` is a convenience provided by the byte companions. The third test calls `std.simd.u8x16.wrapping_add` and a helper annotated `@overflow(wrap)`, checking that both wrap every lane of `255 + 1` to zero while `overflow_main` still traps without wrapping. The fourth test checks `sat_add` and `sat_sub` clamping at `255` and `0`.
 
 With `examples/simd-lab` as your working directory, run the ordinary checks and the program:
 
@@ -165,7 +185,7 @@ blood run
 ```text
 ok: check
 ok: 0 lint findings
-ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0
+ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0
 simd 13, scalar 13
 ```
 
@@ -177,7 +197,8 @@ The checks have a cost and a purpose. The language does not expose an `unsafe` b
 
 - Prefer `load_tail` when a slice may end mid-vector, and keep its offset precondition true.
 - Keep vector and scalar implementations checked against each other, including empty input and non-multiple-of-width tails.
-- Use explicit `wrapping_add`/`wrapping_sub` only where wrap is the intended domain behavior; otherwise let checked arithmetic trap.
+- Choose checked arithmetic, explicit `wrapping_add`/`wrapping_sub` or `@overflow(wrap)`, or `sat_add`/`sat_sub` for the intended domain behavior; do not rely on accidental wrapping.
+- Keep runtime lane indices below the vector width; `lane` traps on out-of-range indices instead of reading neighboring storage.
 - Measure before optimizing. The [Performance](../performance/measurement.md) chapters take up workloads, profiles, and comparisons; a longer vector or one more instruction is not automatically a win.
 
 The SIMD rules and API here come from the pinned [`std.simd` source](https://github.com/anomalyco/blood/blob/v0.0.25/std/simd.blood), its [differential and boundary tests](https://github.com/anomalyco/blood/blob/v0.0.25/std/simd_tests.blood), and the [LLVM SIMD codegen tests](https://github.com/anomalyco/blood/blob/v0.0.25/compiler/llvm/llvm_simd_tests.blood). The live commands remain the quickest check for a pinned toolchain:
@@ -193,3 +214,4 @@ blood map --sig std/simd.blood
 2. Change the padding argument in `count_lower` from `0u8` to `'a'`. Predict the test result for the 17-byte sample before running it, then explain why padding lanes must lie outside the range being counted. Restore `0u8`.
 3. Replace the `load_tail` loop with a loop that uses `load` only while `i + 16 <= data.len()` and handles the remaining bytes with a scalar loop. Compare the test results and the `blood profile simdlab.count_lower --prove` summary with the original version.
 4. Remove `@overflow(wrap)` from `wrap_lane_add` and rerun the test. What happens to the call? Compare calling `wrapping_add` directly with annotating a helper `@overflow(wrap)` for both vector lanes and scalar operations.
+5. Change `lane_oob_main` to parse `15`, `16`, and `17`. Which call returns a lane value, which traps at the boundary, and how do the trap messages for `16` and `17` compare?
