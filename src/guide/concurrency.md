@@ -6,12 +6,12 @@ Blood's answer is **structured concurrency**. A scope owns the tasks forked insi
 
 ## Create the package
 
-Create a package named `wordworks` and pin it to Blood v0.0.22:
+Create a package named `wordworks` and pin it to Blood v0.0.25:
 
 ```sh
 blood new wordworks
 cd wordworks
-blood toolchain use 0.0.22
+blood toolchain use 0.0.25
 ```
 
 We'll add two capability ceilings to the generated manifest:
@@ -335,7 +335,7 @@ Deadline cancellation needs a scheduler that can run the timer and body concurre
 
 ## Cancellation still includes cleanup
 
-We can observe the difference between requesting cancellation and finishing the task with a small event log. Before the example, we need one cleanup rule: `defer action` registers an action for the current block. On structured exits—including ordinary fallthrough, `return`, `?` propagation, and `fail`—Blood runs deferred actions; multiple defers run in reverse registration order. Traps are different in v0.0.22: they skip deferred actions.
+We can observe the difference between requesting cancellation and finishing the task with a small event log. Before the example, we need one cleanup rule: `defer action` registers an action for the current block. On structured exits—including ordinary fallthrough, `return`, `?` propagation, and `fail`—Blood runs deferred actions; multiple defers run in reverse registration order. Traps are different in v0.0.25: they skip deferred actions.
 
 Here, cancellation wakes `sleep`, which fails with `Cancelled`. Propagating that failure exits the worker through its deferred cleanup. Inside another test with the deterministic providers, use a channel to record that cleanup:
 

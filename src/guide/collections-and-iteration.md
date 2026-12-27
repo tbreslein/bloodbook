@@ -12,12 +12,12 @@ We'll add, find, remove, and transform values. We'll also compare indexing with 
 
 ## Creating the package
 
-Create a new package and pin it to Blood v0.0.22:
+Create a new package and pin it to Blood v0.0.25:
 
 ```sh
 blood new stockroom
 cd stockroom
-blood toolchain use 0.0.22
+blood toolchain use 0.0.25
 ```
 
 The manifest selects `stockroom.main` as the entry point:
@@ -190,7 +190,7 @@ The exclusive range supplies every valid index from zero through `stock.len() - 
 
 ### Choose the removal-order behavior
 
-Both `remove` and `shift_remove` return an `Option` containing the removed value, or `.None` if the key was absent. Their order guarantees differ in Blood v0.0.22:
+Both `remove` and `shift_remove` return an `Option` containing the removed value, or `.None` if the key was absent. Their order guarantees differ in Blood v0.0.25:
 
 - `remove` lets the final entry move into the removed entry's place, so it can change the order of the remaining entries.
 - `shift_remove` moves later entries up, preserving their relative order.
@@ -273,7 +273,7 @@ std.sys.Stdio.write_out("adjusted total: $adjusted_total kg\n")?
 
 The loop produces the same total of 27, but `weights` is no longer available afterward. We won't go further into ownership here; for now, use plain `for` for reading, `mut` for changing elements in place, and `move` only when we're finished with the original vector.
 
-The map and set views we used support ordinary `for` loops and indexing. Blood v0.0.22 doesn't provide `Vec.iter()` or `Map.iter()` methods, so those aren't alternative spellings we need to look for.
+The map and set views we used support ordinary `for` loops and indexing. Blood v0.0.25 doesn't provide `Vec.iter()` or `Map.iter()` methods, so those aren't alternative spellings we need to look for.
 
 ## Completing and testing the stockroom
 

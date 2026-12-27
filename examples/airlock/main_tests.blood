@@ -80,7 +80,7 @@ test "admission accepts every exact fit" {
         name: "airlock.admission",
         seed: 38,
         trials: 100,
-        regress: ["bt1_17_airlock.admission_39_2_0"],
+        regress: ["bt1_17_airlock.admission_5389422738910306235_1_1"],
     }) { mut t =>
         admission_property(mut t)
     }

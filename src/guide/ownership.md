@@ -6,12 +6,12 @@ We'll build a small reading log whose entries are owned strings. We'll inspect t
 
 ## Creating the package
 
-Create a new package and pin it to Blood v0.0.22:
+Create a new package and pin it to Blood v0.0.25:
 
 ```sh
 blood new readinglog
 cd readinglog
-blood toolchain use 0.0.22
+blood toolchain use 0.0.25
 ```
 
 The manifest selects `readinglog.main` as the entry point:
@@ -87,7 +87,7 @@ add_entry(mut entries, move draft)
 assert entries == ["Read guide", "Try a view"]
 ```
 
-Writing `mut entries` at this free-function call makes the exclusive loan visible. After the call, the loan is over and we can use `entries` normally. If we omit `mut`, v0.0.22 rejects the call with `convention_mismatch` and the hint `write mut <arg> at the call site`.
+Writing `mut entries` at this free-function call makes the exclusive loan visible. After the call, the loan is over and we can use `entries` normally. If we omit `mut`, v0.0.25 rejects the call with `convention_mismatch` and the hint `write mut <arg> at the call site`.
 
 Writing `move draft` makes the ownership transfer visible. We won't be able to use `draft` afterward. We'll use this explicit form throughout the chapter so every transfer is easy to see.
 

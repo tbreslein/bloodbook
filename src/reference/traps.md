@@ -1,6 +1,6 @@
 # Common Traps and Current Gaps
 
-This chapter is a symptom-first catalog for **Blood v0.0.22**. It separates three situations that need different responses: the compiler refuses a definition, an operation traps at runtime, or the current language has no requested feature. Blood is pre-alpha, so these are pinned-version observations rather than permanent language promises.
+This chapter is a symptom-first catalog for **Blood v0.0.25**. It separates three situations that need different responses: the compiler refuses a definition, an operation traps at runtime, or the current language has no requested feature. Blood is pre-alpha, so these are pinned-version observations rather than permanent language promises.
 
 Start with the first diagnostic; later errors can be consequences of it. `blood guide traps` is the compact card, while `blood check` checks the whole package rather than only definitions reached by a test. The companion packages contain passing code; [`scripts/check.sh`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/scripts/check.sh) derives deliberate mistakes from them and adds focused probes for the behavior summarized here.
 
@@ -8,7 +8,7 @@ Start with the first diagnostic; later errors can be consequences of it. `blood 
 | --- | --- | --- |
 | **Compile-time refusal** | No definition runs. The diagnostic may come from loading, checking, or ownership analysis. | Fix the named rule or declaration; do not turn it into runtime input handling. |
 | **Runtime trap** | An operation's requirements were violated. `try` and `catch` handle declared failures, not traps. | Validate at the boundary, establish the invariant, or choose an operation with a recoverable result. |
-| **Current gap** | The requested spelling, API, or guarantee does not exist in v0.0.22. | Use the current form below rather than searching for a hidden compatibility feature. |
+| **Current gap** | The requested spelling, API, or guarantee does not exist in v0.0.25. | Use the current form below rather than searching for a hidden compatibility feature. |
 
 [Failures and Error Handling](../guide/failures.md) explains recoverable `fails`, `?`, `??`, and `catch`. The [Language Reference](language.md#typed-failures-and-traps) gives the full distinction between those failures and traps.
 
@@ -57,7 +57,7 @@ The `notedesk-undeclared`, `notedesk-unprovided`, and `qualitydesk-literal` scri
 
 ## Runtime traps and conversion surprises
 
-A trap stops the current execution path. In v0.0.22, a built program exits **101** on a trap and **1** on an uncaught declared failure; a native test reports either as a failed test with status 1. These are current command-line behaviors, not a stable cross-version API.
+A trap stops the current execution path. In v0.0.25, a built program exits **101** on a trap and **1** on an uncaught declared failure; a native test reports either as a failed test with status 1. These are current command-line behaviors, not a stable cross-version API.
 
 | Symptom | Trap or report | Remedy |
 | --- | --- | --- |
@@ -88,14 +88,14 @@ The `stockroom-reordered` script probe temporarily replaces `shift_remove` with 
 
 ## Current gaps and their current forms
 
-These are absences in v0.0.22, not feature switches to enable:
+These are absences in v0.0.25, not feature switches to enable:
 
 | Wanted feature | Current form |
 | --- | --- |
 | `import` or `use` declarations | Add package dependencies in `package.blood`. Qualify external names such as `std.text.trim(text)` unless `@prelude` supplies a bare name; same-package functions can still be called bare. |
 | An `as` cast | Use an explicit conversion such as `value.to_u8()` or `value.to_u64()`; check its edge behavior in [Numbers, conversion, and parsing](standard-library.md#numbers-conversion-and-parsing). |
 | `Map.iter()` or `Vec.iter()` | Iterate directly with `for x in values`, borrow `view_of()`, `keys_view()`, `values_view()`, or `items_view()`, or use `for_each`, `map`, `filter`, and `fold` where their signatures fit. |
-| A closure stored in a local or struct field | Pass a closure literal directly into a compatible callback argument. Closures are second-class and cannot declare their own failure set; a compatible callback type can forward `fails E`. |
+| A capturing closure stored in a local or struct field | Pass a closure literal directly into a compatible callback argument. A stored function value (`fn(T) -> R`) cannot capture, and callbacks cannot declare their own failure set; a compatible callback type can forward `fails E`. |
 | Guaranteed tail calls | Write an explicit `loop` with `continue(...)` for unbounded iteration. Do not rely on recursive tail position to bound stack use. |
 | `String` and `Substring` types | Use owning `str`, borrowed `view str` or `[u8]`, and `std.bytes.Bytes` for an owned byte buffer. `String` is not an alias to add, and text slices are views rather than a separate `Substring` type. |
 

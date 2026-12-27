@@ -2,5 +2,5 @@ Package {
     name: "styleguide"
     version: "0.1.0"
     entry: "styleguide.main"
-    toolchain: "0.0.22"
+    toolchain: "0.0.25"
 }

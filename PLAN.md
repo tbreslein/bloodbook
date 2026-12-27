@@ -4,7 +4,7 @@
 
 The Blood Book is a learning project as much as a documentation project. Its goal is to develop an accurate, practical understanding of Blood and turn that understanding into a guide, reference, advanced companion, and performance handbook.
 
-The book targets **Blood v0.0.22** until a deliberate version-update pass changes that pin.
+The book targets **Blood v0.0.25** until a deliberate version-update pass changes that pin.
 
 ## Audience
 
@@ -45,7 +45,7 @@ For version-specific behavior, use sources in this order:
 
 1. Experiments with the pinned toolchain.
 2. The matching local `blood guide`, `blood map`, `blood show`, and command help.
-3. Source and documentation tagged `v0.0.22` in the Blood repository.
+3. Source and documentation tagged `v0.0.25` in the Blood repository.
 4. The Blood website and upstream development branch for feature discovery and project priorities only.
 
 Do not combine syntax or behavior from different Blood versions without labeling the difference. If sources conflict, reproduce the behavior with the pinned compiler and record the uncertainty rather than choosing the most convenient explanation.
@@ -63,29 +63,31 @@ A chapter does not become verified merely because `mdbook build` succeeds. mdBoo
 
 | Chapter | State | Evidence |
 | --- | --- | --- |
-| Getting Started | Reviewed | `./scripts/check.sh`; technical review panels plus clean Rust-inspired tone review |
-| A First Project | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews |
-| Values, Functions, and Control Flow | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews |
-| Structs, Enums, and Pattern Matching | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews |
-| Collections and Iteration | Reviewed | `./scripts/check.sh`; clean second-panel correctness, teaching, and reproducibility reviews; closure/comprehension scope retained deliberately |
-| Failures and Error Handling | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews |
-| Text, Bytes, and Slices | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews |
-| Ownership and Views | Reviewed | `./scripts/check.sh`; clean technical panel and final sequential-reproducibility review |
-| Testing Fundamentals | Reviewed | `./scripts/check.sh`; clean technical panel and final reader-order/cache review |
-| Effects and Services | Reviewed | `./scripts/check.sh`; clean technical panel and final service-model review |
-| Generics, Traits, and Refinement Types | Reviewed | `./scripts/check.sh`; clean technical panel and final raw/refined-state review |
-| Packages and Application Structure | Reviewed | `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews |
-| Structured Concurrency | Reviewed | `./scripts/check.sh`; clean technical panel and final scheduler/defer reviews |
-| Property Testing and Model Checking | Reviewed | Fresh-cache mirror-backed `./scripts/check.sh`; clean technical panel and final verification review |
-| Compile-Time Derivation | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews |
-| Building a Complete Application | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical panel and final workflow/coverage reviews |
-| UI and Platform Targets | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical panel and final UI/target review |
-| Language Reference | Reviewed | Mirror-backed `./scripts/check.sh` and focused service/runtime probes; clean final reference review |
-| Standard Library | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews |
-| Command-Line Tools | Reviewed | Mirror-backed `./scripts/check.sh` with parsed JSON probes; clean final CLI review |
-| Style and Idioms | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews |
-| Naming and API Conventions | Reviewed | Mirror-backed `./scripts/check.sh`; clean final naming review and canonical vocabulary dedup |
-| Common Traps and Current Gaps | Reviewed | Mirror-backed `./scripts/check.sh`; clean technical, teaching, minimalism, reproducibility, and final reviews |
+| Getting Started | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| A First Project | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Values, Functions, and Control Flow | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Structs, Enums, and Pattern Matching | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Collections and Iteration | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Failures and Error Handling | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Text, Bytes, and Slices | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Ownership and Views | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Testing Fundamentals | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Effects and Services | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Generics, Traits, and Refinement Types | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Packages and Application Structure | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Structured Concurrency | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Property Testing and Model Checking | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Compile-Time Derivation | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Building a Complete Application | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| UI and Platform Targets | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Language Reference | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Standard Library | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Command-Line Tools | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Style and Idioms | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Naming and API Conventions | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Common Traps and Current Gaps | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Memory and Data Layout | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
+| Linear Resources and Cleanup | Verified | v0.0.25 migration: mirror-backed `./scripts/check.sh`; re-review pending |
 | All other linked chapters | Placeholder | Outline only |
 
 Update this table whenever a chapter changes state. During a Blood version update, move affected chapters back to **Drafted** until their behavior is revalidated, then restore **Verified**. Restore **Reviewed** only after a fresh independent review. This table is the marker required by the version-update procedure below.
@@ -94,7 +96,7 @@ Update this table whenever a chapter changes state. During a Blood version updat
 
 ### 1. Foundation
 
-**Status:** complete. Getting Started and A First Project are Reviewed, and the supporting infrastructure has passed independent review.
+**Status:** complete. Getting Started and A First Project are Verified on Blood v0.0.25 (re-review pending), and the supporting infrastructure has passed independent review.
 
 - Establish the editorial and source policies.
 - Add the checked Getting Started example and intentional-failure scenario.

@@ -1,0 +1,106 @@
+namespace layoutlab
+
+@repr(C)
+@derive(Copy)
+pub struct Spaced {
+    tag: u8,
+    count: u64,
+    kind: u8,
+}
+
+@repr(C)
+@derive(Copy)
+pub struct Grouped {
+    tag: u8,
+    kind: u8,
+    count: u64,
+}
+
+pub enum Expr {
+    Number { value: i64 },
+    Add { left: Expr, right: Expr },
+}
+
+priv fn Expr.evaluate(expression: Expr) -> i64 {
+    match expression {
+        .Number { value } => value,
+        .Add { left, right } => left.evaluate() + right.evaluate(),
+    }
+}
+
+priv fn consume_expression(move expression: Expr) -> i64 {
+    expression.evaluate()
+}
+
+priv fn owned_text(input: str) -> str fails { std.Malformed } {
+    let bytes = std.bytes.Bytes.new()
+    bytes.push_str(input)
+    std.bytes.Bytes.into_str(move bytes)?
+}
+
+@budget(max_heap_allocs: 0)
+priv fn clone_without_heap(input: str) -> str {
+    input.clone()
+}
+
+pub fn long_clone_main() fails { std.Malformed } {
+    let text = owned_text("abcdefghijklmnopqrstuvwx")?
+    let duplicate = clone_without_heap(text)
+    assert duplicate == text
+}
+
+pub fn main() {}
+
+test "64-bit buffer and handle sizes match the documented representation" {
+    assert std.mem.size_of<buf<u8>>() == 24
+    assert std.mem.align_of<buf<u8>>() == 8
+    assert std.mem.size_of<Vec<u8>>() == 24
+    assert std.mem.size_of<Vec<str>>() == 24
+    assert std.mem.align_of<Vec<u8>>() == 8
+    assert std.mem.size_of<Box<u64>>() == 8
+    assert std.mem.size_of<Box<Spaced>>() == 8
+    assert std.mem.align_of<Box<u64>>() == 8
+    assert std.mem.size_of<str>() == 24
+    assert std.mem.align_of<str>() == 8
+}
+
+test "C layout shows alignment padding and field-order consequences" {
+    assert std.mem.size_of<Spaced>() == 24
+    assert std.mem.align_of<Spaced>() == 8
+    assert std.mem.size_of<Grouped>() == 16
+    assert std.mem.align_of<Grouped>() == 8
+}
+
+test "short owned and long static strings clone without heap allocation" {
+    let short = owned_text("abcdefghijklmnopqrstuvw")?
+    assert short.len() == 23
+    let short_duplicate = clone_without_heap(short)
+    assert short_duplicate == short
+
+    let static_duplicate = clone_without_heap("this static text is longer than twenty-three bytes")
+    assert static_duplicate == "this static text is longer than twenty-three bytes"
+}
+
+test "cloning a long owned string makes an independent owner" {
+    let original = owned_text("abcdefghijklmnopqrstuvwx")?
+    assert original.len() == 24
+    let duplicate = original.clone()
+    duplicate.push("!")
+    assert original == "abcdefghijklmnopqrstuvwx"
+    assert duplicate == "abcdefghijklmnopqrstuvwx!"
+}
+
+test "recursive enum clones retain their nested values independently" {
+    let original = Expr.Add {
+        left: Expr.Number { value: 1 },
+        right: Expr.Add {
+            left: Expr.Number { value: 2 },
+            right: Expr.Number { value: 3 },
+        },
+    }
+    let duplicate = original.clone()
+    assert consume_expression(move original) == 6
+    assert duplicate.evaluate() == 6
+    assert std.mem.size_of<Expr>() == 16
+    assert std.mem.align_of<Expr>() == 8
+}

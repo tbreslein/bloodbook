@@ -17,10 +17,10 @@ blood new shelfmath --lib
 
 The `--workspace` form creates `workspace.blood` rather than a package manifest. The ordinary `blood new shelfdesk` command creates an application with a `main` entry point, while `--lib` creates `shelfmath` without an application entry point.
 
-The generated workspace starts with an empty member list. Change it to include both directories, then pin the workspace to Blood v0.0.22:
+The generated workspace starts with an empty member list. Change it to include both directories, then pin the workspace to Blood v0.0.25:
 
 ```sh
-blood toolchain use 0.0.22
+blood toolchain use 0.0.25
 ```
 
 The complete workspace manifest is short:
@@ -93,9 +93,9 @@ The wording helper goes in `words.blood`:
 {{#include ../../examples/shelfspace/shelfmath/words.blood}}
 ```
 
-This function is `priv`, so it isn't exported to other packages. There are no import statements here. `describe` calls `shelves_needed` and `shelf_noun` by their short names because all three definitions belong to the same package and namespace. In v0.0.22, sibling files in that situation may share a private free function this way. A private method is narrower: it stays in its defining file.
+This function is `priv`, so it isn't exported to other packages. There are no import statements here. `describe` calls `shelves_needed` and `shelf_noun` by their short names because all three definitions belong to the same package and namespace. In v0.0.25, sibling files in that situation may share a private free function this way. A private method is narrower: it stays in its defining file.
 
-`pub` exports a definition; `priv` hides it. Bare definitions are also public in v0.0.22, but writing `pub` and `priv` explicitly makes the intended boundary clear. Private fields have one additional rule: other code in the package can read them, while construction, pattern matching, and mutation belong at the type's home.
+`pub` exports a definition; `priv` hides it. Bare definitions are also public in v0.0.25, but writing `pub` and `priv` explicitly makes the intended boundary clear. Private fields have one additional rule: other code in the package can read them, while construction, pattern matching, and mutation belong at the type's home.
 
 These files are an internal organization choice, not separate packages. A subfolder inside a package can likewise keep the parent namespace without acquiring its own manifest. Add another `package.blood` when we actually need another capability, FFI, or optional-dependency boundary—not merely to represent a folder.
 
@@ -164,7 +164,7 @@ The run prints:
 inventory: 3 shelves
 ```
 
-A bare `blood run` at the workspace root doesn't choose `shelfdesk` automatically. The root has a `workspace.blood` but no root `package.blood`, so Blood asks us to pass an entry or run inside a member package. The workspace's optional `default` member list has no effect in v0.0.22; it doesn't change that behavior.
+A bare `blood run` at the workspace root doesn't choose `shelfdesk` automatically. The root has a `workspace.blood` but no root `package.blood`, so Blood asks us to pass an entry or run inside a member package. The workspace's optional `default` member list has no effect in v0.0.25; it doesn't change that behavior.
 
 The application's `entry` field is useful when we run from its own directory:
 
@@ -327,7 +327,7 @@ error: 1 definition(s) refused
 
 The test tries to select the live standard-output layer inside a package that allows no capabilities. Adding another `needs` row wouldn't expand that ceiling. If a test genuinely needs this authority, `test_caps: [.Stdio]` is the test-only manifest change; here the better response is to remove the temporary test and preserve the library's pure boundary. Restore `lib.blood`, then run `blood check` and `blood test` again. The three original tests pass, and `blood run shelfdesk.main` still prints the same report.
 
-There is an important limit to this rule for local workspace code in v0.0.22. A local member's function can still use service authority handed to it by its caller through `needs`, even when that member has `caps: []`. We verified this by adding a temporary `shelfmath.announce` function with `needs { std.sys.Stdio }` and calling it from our application. The zero-capability refusal above governs the library selecting `SystemStdio` itself; it isn't a sandbox around every call into workspace code. Our actual `shelves_needed` and `describe` functions declare no services at all, so their purity is visible in their signatures as well as the manifest.
+There is an important limit to this rule for local workspace code in v0.0.25. A local member's function can still use service authority handed to it by its caller through `needs`, even when that member has `caps: []`. We verified this by adding a temporary `shelfmath.announce` function with `needs { std.sys.Stdio }` and calling it from our application. The zero-capability refusal above governs the library selecting `SystemStdio` itself; it isn't a sandbox around every call into workspace code. Our actual `shelves_needed` and `describe` functions declare no services at all, so their purity is visible in their signatures as well as the manifest.
 
 ### Direct and transitive external grants
 
@@ -352,15 +352,15 @@ Capabilities make service authority visible; they aren't a claim that arbitrary 
 We wrote the compiler pin once in `workspace.blood`:
 
 ```blood
-toolchain: "0.0.22"
+toolchain: "0.0.25"
 ```
 
 The version has no leading `v`. Use these commands to inspect or manage installed versions:
 
 ```sh
 blood toolchain list
-blood toolchain install 0.0.22
-blood toolchain use 0.0.22
+blood toolchain install 0.0.25
+blood toolchain use 0.0.25
 ```
 
 `use` edits the current workspace's pin. `install` downloads a compiler, while `list` marks the version currently running. Blood normally downloads a missing pinned version automatically. Set `BLOOD_TOOLCHAIN_AUTO=0` or `BLOOD_OFFLINE=1` to make a missing version an error instead. `BLOOD_TOOLCHAIN=local` ignores the project pin and uses the toolchain already supplied by the environment; the book's check script uses that mode so checking examples never downloads another compiler.

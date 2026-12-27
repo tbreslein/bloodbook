@@ -1,0 +1,295 @@
+namespace linearlab
+
+pub linear struct Ticket {
+    id: u64,
+}
+
+pub linear enum TicketState {
+    Held { ticket: Ticket },
+    Empty,
+}
+
+@derive(Copy, Eq)
+pub struct WorkFailed {
+    id: u64,
+}
+
+@derive(Copy, Eq)
+pub struct ReleaseFailed {
+    id: u64,
+}
+
+pub fn Ticket.acquire(mut events: Vec<str>, id: u64) -> Ticket {
+    events.push("acquire:$id")
+    Ticket { id }
+}
+
+pub fn Ticket.release(move ticket: Ticket, mut events: Vec<str>) {
+    let Ticket { id } = move ticket
+    events.push("release:$id")
+}
+
+priv fn Ticket.release_checked(move ticket: Ticket, mut events: Vec<str>) fails { ReleaseFailed } {
+    let Ticket { id } = move ticket
+    events.push("release:$id")
+    if id == 13 {
+        fail ReleaseFailed { id }
+    }
+}
+
+priv fn TicketState.release(move state: TicketState, mut events: Vec<str>) {
+    match move state {
+        .Held { ticket } => Ticket.release(move ticket, mut events),
+        .Empty => events.push("state:empty"),
+    }
+}
+
+priv fn release_option(move value: Option<Ticket>, mut events: Vec<str>) {
+    match move value {
+        .Some(ticket) => Ticket.release(move ticket, mut events),
+        .None => events.push("option:empty"),
+    }
+}
+
+priv fn optional_ticket(mut events: Vec<str>, present: bool) -> Option<Ticket> {
+    if present {
+        .Some(Ticket.acquire(mut events, 4))
+    } else {
+        .None
+    }
+}
+
+priv fn release_fresh(mut events: Vec<str>, present: bool) {
+    let .Some(ticket) = optional_ticket(mut events, present) else { return }
+    Ticket.release(move ticket, mut events)
+}
+
+priv fn consume_with<T: ?Discard>(move value: T, consume: |move T| -> () from { consume }) {
+    consume(move value)
+}
+
+priv fn ordered_exit(mut events: Vec<str>, should_fail: bool) fails { WorkFailed } {
+    defer events.push("defer:outer")
+    errdefer events.push("errdefer:middle")
+    defer events.push("defer:inner")
+    events.push("body")
+    if should_fail {
+        fail WorkFailed { id: 1 }
+    }
+}
+
+priv fn returning_release(mut events: Vec<str>) -> u64 {
+    let ticket = Ticket.acquire(mut events, 2)
+    defer Ticket.release(move ticket, mut events)
+    return 22
+}
+
+priv fn loop_exits(mut events: Vec<str>) {
+    defer events.push("function:end")
+    for i in 0..3 {
+        defer events.push("iteration:$i")
+        events.push("enter:$i")
+        if i == 0 {
+            continue
+        }
+        if i == 1 {
+            break
+        }
+        events.push("unreachable")
+    }
+    events.push("after:loop")
+}
+
+priv fn fail_work(id: u64) fails { WorkFailed } {
+    fail WorkFailed { id }
+}
+
+priv fn propagated_release(mut events: Vec<str>, id: u64) fails { WorkFailed } {
+    let ticket = Ticket.acquire(mut events, id)
+    defer Ticket.release(move ticket, mut events)
+    fail_work(id)?
+}
+
+priv fn checked_cleanup(mut events: Vec<str>, id: u64, work_fails: bool) fails { WorkFailed, ReleaseFailed } {
+    let ticket = Ticket.acquire(mut events, id)
+    defer Ticket.release_checked(move ticket, mut events)?
+    if work_fails {
+        fail WorkFailed { id }
+    }
+}
+
+priv fn take_and_restore(mut slot: Option<Ticket>, mut events: Vec<str>, should_fail: bool) fails { WorkFailed } {
+    let held = std.mem.take(mut slot)
+    defer {
+        let empty = std.mem.replace(mut slot, move held)
+        release_option(move empty, mut events)
+    }
+    if held is .Some(ticket) {
+        events.push("held:${ticket.id}")
+    }
+    if should_fail {
+        fail WorkFailed { id: 8 }
+    }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.SystemStdio } {
+        let events: Vec<str> = []
+        {
+            let ticket = Ticket.acquire(mut events, 1)
+            defer Ticket.release(move ticket, mut events)
+            events.push("work")
+        }
+        std.sys.Stdio.write_out("${std.text.join(events, ", ")}\n")?
+    }
+}
+
+test "linear struct and enum consumption records every release" {
+    let events: Vec<str> = []
+    let ticket = Ticket.acquire(mut events, 1)
+    Ticket.release(move ticket, mut events)
+    TicketState.release(move TicketState.Held { ticket: Ticket.acquire(mut events, 2) }, mut events)
+    TicketState.release(move TicketState.Empty, mut events)
+    assert events == ["acquire:1", "release:1", "acquire:2", "release:2", "state:empty"]
+}
+
+test "generic consumption accepts linear and discardable values" {
+    let events: Vec<str> = []
+    consume_with(7u64, { move value => events.push("consume:$value") })
+    consume_with(Ticket.acquire(mut events, 3), { move ticket => Ticket.release(move ticket, mut events) })
+    assert events == ["consume:7", "acquire:3", "release:3"]
+}
+
+test "option borrows then moving patterns consume linear payloads" {
+    let events: Vec<str> = []
+    let slot: Option<Ticket> = .Some(Ticket.acquire(mut events, 4))
+    if slot is .Some(ticket) {
+        assert ticket.id == 4
+    }
+    let held = std.mem.take(mut slot)
+    assert slot.is_none()
+    release_option(move held, mut events)
+    release_option(move slot, mut events)
+    release_fresh(mut events, true)
+    release_fresh(mut events, false)
+    assert events == ["acquire:4", "release:4", "option:empty", "acquire:4", "release:4"]
+}
+
+test "take replace and vector helpers preserve linear ownership" {
+    let events: Vec<str> = []
+    let slot: Option<Ticket> = .Some(Ticket.acquire(mut events, 1))
+    let old = std.mem.replace(mut slot, .Some(Ticket.acquire(mut events, 2)))
+    release_option(move old, mut events)
+
+    assert (try take_and_restore(mut slot, mut events, false)).is_ok()
+    release_option(move slot, mut events)
+
+    let tickets = Vec.new_linear<Ticket>()
+    tickets.push_linear(Ticket.acquire(mut events, 3))
+    let previous = std.mem.replace(mut tickets[0], Ticket.acquire(mut events, 4))
+    Ticket.release(move previous, mut events)
+    tickets.push_linear(Ticket.acquire(mut events, 5))
+    match try tickets.pop_linear() {
+        .Ok(last) => Ticket.release(move last, mut events),
+        .Err(_) => events.push("vector:empty"),
+    }
+    Vec.drain_with(move tickets, { move ticket => Ticket.release(move ticket, mut events) })
+
+    let slots = Vec.new_linear<Option<Ticket>>()
+    slots.push_linear(.Some(Ticket.acquire(mut events, 6)))
+    match try slots.take(0) {
+        .Ok(taken) => release_option(move taken, mut events),
+        .Err(_) => events.push("slots:empty"),
+    }
+    Vec.drain_with(move slots, { move value => release_option(move value, mut events) })
+
+    assert events == [
+        "acquire:1", "acquire:2", "release:1", "held:2", "option:empty", "release:2",
+        "acquire:3", "acquire:4", "release:3", "acquire:5", "release:5", "release:4",
+        "acquire:6", "release:6", "option:empty",
+    ]
+}
+
+test "take restoration also runs on failure" {
+    let events: Vec<str> = []
+    let slot: Option<Ticket> = .Some(Ticket.acquire(mut events, 8))
+    let outcome = try {
+        take_and_restore(mut slot, mut events, true)?
+        0u64
+    } catch {
+        WorkFailed { id } => id,
+    }
+    assert outcome == 8
+    release_option(move slot, mut events)
+    assert events == ["acquire:8", "held:8", "option:empty", "release:8"]
+}
+
+test "defer and errdefer run in reverse registration order" {
+    let success: Vec<str> = []
+    ordered_exit(mut success, false)?
+    assert success == ["body", "defer:inner", "defer:outer"]
+
+    let failure: Vec<str> = []
+    let outcome = try {
+        ordered_exit(mut failure, true)?
+        0u64
+    } catch {
+        WorkFailed { id } => id,
+    }
+    assert outcome == 1
+    assert failure == ["body", "defer:inner", "errdefer:middle", "defer:outer"]
+}
+
+test "return question mark break and continue are structured cleanup exits" {
+    let returned: Vec<str> = []
+    assert returning_release(mut returned) == 22
+    assert returned == ["acquire:2", "release:2"]
+
+    let propagated: Vec<str> = []
+    let outcome = try {
+        propagated_release(mut propagated, 6)?
+        0u64
+    } catch {
+        WorkFailed { id } => id,
+    }
+    assert outcome == 6
+    assert propagated == ["acquire:6", "release:6"]
+
+    let loops: Vec<str> = []
+    loop_exits(mut loops)
+    assert loops == [
+        "enter:0", "iteration:0", "enter:1", "iteration:1",
+        "after:loop", "function:end",
+    ]
+}
+
+test "a cleanup failure replaces normal exit but not an existing failure" {
+    let normal: Vec<str> = []
+    let normal_outcome = try {
+        checked_cleanup(mut normal, 13, false)?
+        0u64
+    } catch {
+        WorkFailed { id } => id + 100,
+        ReleaseFailed { id } => id + 200,
+    }
+    assert normal_outcome == 213
+    assert normal == ["acquire:13", "release:13"]
+
+    let unwinding: Vec<str> = []
+    let unwinding_outcome = try {
+        checked_cleanup(mut unwinding, 13, true)?
+        0u64
+    } catch {
+        WorkFailed { id } => id + 100,
+        ReleaseFailed { id } => id + 200,
+    }
+    assert unwinding_outcome == 113
+    assert unwinding == ["acquire:13", "release:13"]
+}
+
+test "shared mutex release disposes its linear payload" {
+    let events: Vec<str> = []
+    let shared = std.sync.Shared.new_mutex(Ticket.acquire(mut events, 1))
+    std.sync.Shared.release_mutex_with(move shared, { move ticket => Ticket.release(move ticket, mut events) })
+    assert events == ["acquire:1", "release:1"]
+}

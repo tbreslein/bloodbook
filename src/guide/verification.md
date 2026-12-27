@@ -6,12 +6,12 @@ In this chapter, we'll generate admission requests from a seed, deliberately bre
 
 ## Create the package and add `verify`
 
-Create a package and pin it to Blood v0.0.22:
+Create a package and pin it to Blood v0.0.25:
 
 ```sh
 blood new airlock
 cd airlock
-blood toolchain use 0.0.22
+blood toolchain use 0.0.25
 blood pkg add verify --test
 blood pkg lock
 ```
@@ -22,7 +22,7 @@ The official `verify` package contains both the property driver and finite-state
 {{#include ../../examples/airlock/package.blood}}
 ```
 
-A `.Blood` dependency follows the compiler's release tag. The first add or fetch needs network access to the official repository. The committed `package.lock` pins `verify` to the `v0.0.22` tag, commit `0d07ddcf89721ce27cff19f8a346029fc0f28937`, and a content hash. Keep that lockfile with the example so a fresh checkout fetches the same package contents rather than whatever happens to be in a local cache.
+A `.Blood` dependency follows the compiler's release tag. The first add or fetch needs network access to the official repository. The committed `package.lock` pins `verify` to the `v0.0.25` tag, commit `427981f4d5a53da52eaa1f70b75170bd23c2de46`, and a content hash. Keep that lockfile with the example so a fresh checkout fetches the same package contents rather than whatever happens to be in a local cache.
 
 After a successful fetch, this checks the locked dependency without network access:
 
@@ -112,15 +112,15 @@ if total < CAPACITY {
 Now a total of exactly two is rejected. Run the same seeded property command again. This output is abridged to the property failure, replay token, and summary:
 
 ```text
-expected proved or sampled, got violated airlock.admission property custom:falsified: property: airlock.admission failed at trial 3 of 100: draws [2, 0] (2 draws, 6 shrink replays); trace: occupied=2, arriving=0; seed 37; replay bt1_17_airlock.admission_39_2_0 (trial_seed 39, campaign_seed 37)
-  replay token: bt1_17_airlock.admission_39_2_0
+expected proved or sampled, got violated airlock.admission property custom:falsified: property: airlock.admission failed at trial 7 of 100: draws [1, 1] (2 draws, 7 shrink replays); trace: occupied=1, arriving=1; seed 37; replay bt1_17_airlock.admission_5389422738910306235_1_1 (trial_seed 5389422738910306235, campaign_seed 37)
+  replay token: bt1_17_airlock.admission_5389422738910306235_1_1
 
 listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
 ```
 
-The command exits with status 1. The fresh run started at campaign seed 37, and the failing trial had seed 39. More importantly, the reported input has only two draws: `occupied=2` and `arriving=0`. Two people are already inside and an empty group arrives, so the total is exactly two. The buggy `<` rejects it.
+The command exits with status 1. The fresh run started at campaign seed 37, and the failing trial had seed 5389422738910306235. More importantly, the reported input has only two draws: `occupied=1` and `arriving=1`. One person is already inside and one arrives, so the total is exactly two. The buggy `<` rejects it.
 
-Shrinking tries simpler tapes while preserving the same failure. Here it simplified the drawn values to `[2, 0]` in six shrink replays. This property always consumes two draws, so shrinking couldn't reduce the draw count; the useful simplification was in the values themselves. Treat the result as a **small counterexample**, not proof that no simpler failing input exists anywhere. Blood's shrinker uses a replay budget and heuristics; if that budget runs out, the detail says so. Our job is to understand the reported input, not to infer a global minimality guarantee.
+Shrinking tries simpler tapes while preserving the same failure. Here it simplified the drawn values to `[1, 1]` in seven shrink replays. This property always consumes two draws, so shrinking couldn't reduce the draw count; the useful simplification was in the values themselves. Treat the result as a **small counterexample**, not proof that no simpler failing input exists anywhere. Blood's shrinker uses a replay budget and heuristics; if that budget runs out, the detail says so. Our job is to understand the reported input, not to infer a global minimality guarantee.
 
 The `t.show` calls explain the draws in domain terms. Without them, we would have to work out which span consumed each draw before seeing the admission request.
 
@@ -133,7 +133,7 @@ To run only this witness while investigating, temporarily replace the property's
 ```blood
 verify.property(.{
     name: "airlock.admission",
-    replay: "bt1_17_airlock.admission_39_2_0",
+    replay: "bt1_17_airlock.admission_5389422738910306235_1_1",
 }) { mut t =>
     admission_property(mut t)
 }
@@ -149,7 +149,7 @@ test "admission accepts every exact fit" {
         name: "airlock.admission",
         seed: 38,
         trials: 100,
-        regress: ["bt1_17_airlock.admission_39_2_0"],
+        regress: ["bt1_17_airlock.admission_5389422738910306235_1_1"],
     }) { mut t =>
         admission_property(mut t)
     }

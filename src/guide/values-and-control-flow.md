@@ -6,12 +6,12 @@ We'll build a small number laboratory with deterministic calculations and tests.
 
 ## A small number laboratory
 
-Create a new package and pin it to Blood v0.0.22:
+Create a new package and pin it to Blood v0.0.25:
 
 ```sh
 blood new numberlab
 cd numberlab
-blood toolchain use 0.0.22
+blood toolchain use 0.0.25
 ```
 
 The manifest names the `numberlab.main` entry point:

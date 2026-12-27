@@ -1,0 +1,56 @@
+namespace contractlab
+
+pub type Slot = u64 where self < 3
+
+pub fn next_slot(slot: u64) -> u64 requires slot < 2 ensures { r => r == slot + 1 } {
+    slot + 1
+}
+
+// Kept as a separate entry point's deliberate postcondition bug.
+pub fn skipped_slot(slot: u64) -> u64 ensures { r => r == slot + 1 } {
+    slot + 2
+}
+
+pub fn matching_key<K: Eq>(a: K, b: K) -> u64 requires a == b ensures { r => r == 1 } {
+    1
+}
+
+@derive(Copy, Eq)
+pub struct Key {
+    id: u64,
+}
+
+pub fn requires_main() {
+    let slot = std.num.parse_u64("2") ?? 0
+    let _ = next_slot(slot)
+}
+
+pub fn ensures_main() {
+    let slot = std.num.parse_u64("1") ?? 0
+    let _ = skipped_slot(slot)
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.SystemStdio } {
+        std.sys.Stdio.write_out("next slot: ${next_slot(1)}\n")?
+        std.sys.Stdio.write_out("matching keys: ${matching_key(Key { id: 7 }, Key { id: 7 })}\n")?
+        let rejection = if Slot.check(3).is_none() { "rejected" } else { "accepted" }
+        std.sys.Stdio.write_out("slot 3: $rejection\n")?
+    }
+}
+
+test "preconditions and postconditions describe a slot transition" {
+    assert next_slot(0) == 1
+    assert next_slot(1) == 2
+}
+
+test "a refined slot carries its own validity rule" {
+    assert Slot.check(0).is_some()
+    assert Slot.check(2).is_some()
+    assert Slot.check(3).is_none()
+}
+
+test "a generic contract accepts a total concrete equality operation" {
+    assert matching_key(4u64, 4u64) == 1
+    assert matching_key(Key { id: 7 }, Key { id: 7 }) == 1
+}

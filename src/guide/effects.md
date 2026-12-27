@@ -6,12 +6,12 @@ Blood makes those dependencies explicit with **services**. In this chapter, we'l
 
 ## Creating the package
 
-Create a package named `notedesk` and pin it to Blood v0.0.22:
+Create a package named `notedesk` and pin it to Blood v0.0.25:
 
 ```sh
 blood new notedesk
 cd notedesk
-blood toolchain use 0.0.22
+blood toolchain use 0.0.25
 ```
 
 The manifest selects `notedesk.main` as the entry point:
@@ -126,7 +126,7 @@ This division gives the root and the helpers different jobs:
 
 `Host` is convenient for a program root, but it isn't required. For this program, we could instead put `std.sys.SystemFs`, `std.sys.Clock.Live`, and `std.sys.SystemStdio` in the same `provide` list. Those are the individual live layers for the three services we use. Choosing `Host` keeps a larger application's root short; choosing individual layers makes that root's provider list narrower. Neither choice lets a helper omit its own `needs` declarations.
 
-The standard `Fs`, `Clock`, and `Stdio` services also have defaults that a suitable `main` can build automatically, so a simple `main` with those services in `needs` can run without an explicit `provide`. We'll keep `Host` explicit here to make the live-versus-test comparison visible. In v0.0.22, automatic default construction is limited to layers that need no parameters, failing setup, or layer setup and cleanup steps; tests use `provide` when selecting their implementations.
+The standard `Fs`, `Clock`, and `Stdio` services also have defaults that a suitable `main` can build automatically, so a simple `main` with those services in `needs` can run without an explicit `provide`. We'll keep `Host` explicit here to make the live-versus-test comparison visible. In v0.0.25, automatic default construction is limited to layers that need no parameters, failing setup, or layer setup and cleanup steps; tests use `provide` when selecting their implementations.
 
 Let's run the live program:
 

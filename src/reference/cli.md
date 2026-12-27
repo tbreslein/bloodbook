@@ -1,6 +1,6 @@
 # Command-Line Tools
 
-The `blood` command is the entry point for Blood v0.0.22 projects. It creates and binds packages, checks and tests code, builds programs, inspects definitions, and manages dependencies and toolchains. This chapter organizes those commands by task; it doesn't reproduce every option or the tutorials in the Guide.
+The `blood` command is the entry point for Blood v0.0.25 projects. It creates and binds packages, checks and tests code, builds programs, inspects definitions, and manages dependencies and toolchains. This chapter organizes those commands by task; it doesn't reproduce every option or the tutorials in the Guide.
 
 Start with the installed help when you need the exact flags for your toolchain:
 
@@ -30,7 +30,7 @@ blood profile -h
 ```sh
 blood new hello
 cd hello
-blood toolchain use 0.0.22
+blood toolchain use 0.0.25
 blood load .
 ```
 
@@ -54,7 +54,7 @@ Blood records project bindings, derived information, and test verdicts in a stor
 | --- | --- |
 | `--db DIR` | Use an explicit store instead of the default project store. Pass the same location to later commands that should share its state. |
 | `--store-branch NAME` | Name the branch of the selected store. Keep the `--db` and branch pairing consistent; a store refuses an attempt to open it as another branch. |
-| `--frozen` | Skip disk synchronization and query the accepted snapshot. In v0.0.22, a frozen test whose checkout differs from the accepted head is refused with status 2 rather than silently testing stale source. |
+| `--frozen` | Skip disk synchronization and query the accepted snapshot. In v0.0.25, a frozen test runs against that snapshot even when the checkout differs; run a non-frozen command to synchronize disk edits first. |
 
 For example, these commands use a separate store and branch for explicit project checks:
 
@@ -64,7 +64,7 @@ blood --db .blood/review-store --store-branch review check
 blood --db .blood/review-store --store-branch review map --sig
 ```
 
-In v0.0.22, an explicit `blood test --store-branch ...` is refused with `--store-branch requires a stored test snapshot; K2 tests a captured checkout`. Use a store on its ordinary default branch without `--store-branch` for tests in this version. Also distinguish `--store-branch` from `blood pkg add --branch`, which selects a dependency's Git branch.
+In v0.0.25, an explicit `blood test --store-branch ...` is refused with `test: --store-branch cannot be used with \`test\` because it tests a captured checkout on the default \`main\` store branch`. Use a store on its ordinary default branch without `--store-branch` for tests in this version. Also distinguish `--store-branch` from `blood pkg add --branch`, which selects a dependency's Git branch.
 
 ## Check, lint, and test
 
@@ -108,13 +108,13 @@ An unchanged cached test can report `executed=0` and `cached=1`; caching doesn't
 | `blood run FILE.blood [-- ARGS...]` | Build and run a source file as a script. |
 | `blood run --release` | Run a release build. |
 
-At a workspace root, name an entry such as `blood run shelfdesk.main` when there is no root package default. A bare `blood run` doesn't choose a workspace member automatically in v0.0.22. See [Packages and Application Structure](../guide/packages.md) for workspace selection and [UI and Platform Targets](../guide/ui-and-targets.md) for checked native and WebAssembly builds.
+At a workspace root, name an entry such as `blood run shelfdesk.main` when there is no root package default. A bare `blood run` doesn't choose a workspace member automatically in v0.0.25. See [Packages and Application Structure](../guide/packages.md) for workspace selection and [UI and Platform Targets](../guide/ui-and-targets.md) for checked native and WebAssembly builds.
 
 Running a program is an observation step, not a substitute for tests or finish gates. In particular, a passing test suite can leave an unreached `main` unchecked.
 
 ### Program and command exit statuses
 
-| Situation in v0.0.22 | Status |
+| Situation in v0.0.25 | Status |
 | --- | --- |
 | Successful command or normally returning unit `main` | 0 |
 | `main` returns a `u8` | That returned value |
@@ -212,7 +212,7 @@ blood map --sig --format=json
 blood guide list --json
 ```
 
-Support is verb-specific. For example, v0.0.22 help for `run` and `lsp` offers only `tty` and `compact`, so don't expect program output from `blood run` to become a JSON envelope. Use explicit formats in scripts rather than depending on terminal detection, and parse JSON instead of scraping human-readable diagnostics. JSON fields and expansion text can change with the pre-alpha toolchain; validate consumers against the pinned version.
+Support is verb-specific. For example, v0.0.25 help for `run` and `lsp` offers only `tty` and `compact`, so don't expect program output from `blood run` to become a JSON envelope. Use explicit formats in scripts rather than depending on terminal detection, and parse JSON instead of scraping human-readable diagnostics. JSON fields and expansion text can change with the pre-alpha toolchain; validate consumers against the pinned version.
 
 For the exact global options accepted by a command, run `blood VERB -h`. The global lists include `--self-profile`, `--self-profile-json`, and `--self-profile-trace FILE` for investigating the CLI's own work.
 

@@ -1,6 +1,6 @@
 # The Blood Book
 
-> **Under construction:** most chapters are placeholders. This edition targets Blood v0.0.22. Blood is early pre-alpha and may change without backward compatibility.
+> **Under construction:** most chapters are placeholders. This edition targets Blood v0.0.25. Blood is early pre-alpha and may change without backward compatibility.
 
 Welcome to The Blood Book, an independent guide to [Blood](https://blood-lang.org). Blood is a systems programming language with ownership checking, typed effects, built-in verification, and native and WebAssembly targets. We'll explore those ideas by writing small programs, changing them, and seeing what the compiler and test runner tell us.
 

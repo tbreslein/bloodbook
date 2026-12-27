@@ -2,7 +2,7 @@
 
 Good everyday style makes Blood's ownership, control flow, and state choices easier to see. These are useful defaults, not formatting dogma: keep an explicit form when it communicates a boundary or makes a difficult case clearer. `blood guide style` is the compact companion to this chapter.
 
-Except for the one fragment marked invalid, the snippets below are checked declarations or local-body excerpts from the [`styleguide`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/styleguide/main.blood) package for Blood v0.0.22. The [Language Reference](language.md) gives the underlying rules.
+Except for the one fragment marked invalid, the snippets below are checked declarations or local-body excerpts from the [`styleguide`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/styleguide/main.blood) package for Blood v0.0.25. The [Language Reference](language.md) gives the underlying rules.
 
 ## Let bindings and tail results stay direct
 
@@ -24,7 +24,7 @@ Except for the one fragment marked invalid, the snippets below are checked decla
 {{#include ../../examples/styleguide/main.blood:tail}}
 ```
 
-The second version leaves out a type that `len()` already determines, separates the two actions, and leaves the result at the tail. Blood v0.0.22 accepts semicolons and the explicit `return`, but they add punctuation without clarifying this function. Keep `return` for an actual early exit; it remains useful when later work should be skipped.
+The second version leaves out a type that `len()` already determines, separates the two actions, and leaves the result at the tail. Blood v0.0.25 accepts semicolons and the explicit `return`, but they add punctuation without clarifying this function. Keep `return` for an actual early exit; it remains useful when later work should be skipped.
 
 Inference does not mean removing every local annotation. Empty collections and unconstrained numeric literals need a cue, and public signatures should continue to state their types:
 
@@ -32,7 +32,7 @@ Inference does not mean removing every local annotation. Empty collections and u
 {{#include ../../examples/styleguide/styleguide_tests.blood:inference_cues}}
 ```
 
-**Invalid in v0.0.22 as a standalone binding without an element-type cue:**
+**Invalid in v0.0.25 as a standalone binding without an element-type cue:**
 
 ```blood
 let values = [1, 2, 3]
@@ -112,11 +112,11 @@ An explicit loop is often clearer when the body updates several accumulators, ch
 
 | Prefer | Avoid |
 | --- | --- |
-| Explicit `pub` for exports and `priv` for implementation details | Relying on bare items being public in v0.0.22 |
+| Explicit `pub` for exports and `priv` for implementation details | Relying on bare items being public in v0.0.25 |
 | Files grouped by responsibility within one package and namespace | A manifest for every folder |
 | A new package for a real dependency, capability, FFI, or optional-dependency boundary | Splitting packages only to shorten files |
 
-Write the intended boundary at each declaration. Use files to group related definitions and internal folders as those groups grow; reserve another `package.blood` for a separate API, dependency, or authority boundary. [Packages and Application Structure](../guide/packages.md) provides checked file-layout examples and the exact v0.0.22 visibility rules.
+Write the intended boundary at each declaration. Use files to group related definitions and internal folders as those groups grow; reserve another `package.blood` for a separate API, dependency, or authority boundary. [Packages and Application Structure](../guide/packages.md) provides checked file-layout examples and the exact v0.0.25 visibility rules.
 
 ## Tie cleanup to structured exits
 
@@ -132,7 +132,7 @@ Use `defer` when cleanup must happen on every structured exit and `errdefer` whe
 
 The success path closes `scratch` explicitly and records `closed temporary`, `worked`, then `finished`. The failure path runs the `errdefer` close and then the `defer`, recording `closed temporary` and `finished`. The failure-only action does not also run on success. Deferred actions run in reverse registration order on fallthrough, `return`, `?`, `fail`, `break`, and `continue`; `errdefer` cannot itself fail.
 
-For one owner on a straight-line path, an explicit final close may be simpler. Deferred cleanup earns its place when early exits would otherwise duplicate or miss cleanup. In v0.0.22, traps skip deferred actions, so these forms are not a trap-recovery mechanism.
+For one owner on a straight-line path, an explicit final close may be simpler. Deferred cleanup earns its place when early exits would otherwise duplicate or miss cleanup. In v0.0.25, traps skip deferred actions, so these forms are not a trap-recovery mechanism.
 
 ## Choose fluent configuration and callbacks where they clarify scope
 

@@ -8,7 +8,7 @@ The same separation helps when we change platforms. In this chapter we'll build 
 
 Blood has two first-party UI directions:
 
-- **`pkg/ui`** describes native desktop windows and also has iOS and web hosts. Native desktop rendering uses the GPU. The dependency includes native code and callbacks, and a running desktop application needs the platform's windowing and rendering pieces. In particular, the v0.0.22 documentation lists Xcode Command Line Tools on macOS and Vulkan, `wgpu-native`, and several development libraries on Linux.
+- **`pkg/ui`** describes native desktop windows and also has iOS and web hosts. Native desktop rendering uses the GPU. The dependency includes native code and callbacks, and a running desktop application needs the platform's windowing and rendering pieces. In particular, the v0.0.25 documentation lists Xcode Command Line Tools on macOS and Vulkan, `wgpu-native`, and several development libraries on Linux.
 - **`pkg/tui`** describes retained frames made of terminal cells. It has layout, focus, controls, keyboard and mouse input, and a headless `TestApp`. The package has zero C sources and does not depend on `pkg/ui`'s desktop or GPU code. It builds on `pkg/terminal`, so a live terminal session still crosses an FFI boundary.
 
 A terminal UI is not a native GUI with a different theme. It occupies rows and columns in a terminal rather than opening a GPU-backed window. Conversely, `pkg/ui` has its own fake-shell testing support; choosing `tui` here doesn't mean native GUI logic can only be tested with a display.
@@ -22,7 +22,7 @@ Create the application and pin its toolchain:
 ```sh
 blood new chapterdesk
 cd chapterdesk
-blood toolchain use 0.0.22
+blood toolchain use 0.0.25
 ```
 
 Ask for the official `tui` package with its environment capability and FFI permission:
@@ -31,7 +31,7 @@ Ask for the official `tui` package with its environment capability and FFI permi
 blood pkg add tui --caps .Env --allow-ffi
 ```
 
-In v0.0.22 this command stops for authority review instead of editing the manifest:
+In v0.0.25 this command stops for authority review instead of editing the manifest:
 
 ```text
 pkg: authority approval required (no files modified)
@@ -62,7 +62,7 @@ pkg: 6 verified dependencies
   tui: ffi (0 c_sources, 0 libs)
 ```
 
-Keep `package.lock` with the application. It pins the official packages to the v0.0.22 tag's commit and records a content hash for each one. The book's checks repeat this resolution in fresh package caches rather than relying on packages already present on the machine.
+Keep `package.lock` with the application. It pins the official packages to the v0.0.25 tag's commit and records a content hash for each one. The book's checks repeat this resolution in fresh package caches rather than relying on packages already present on the machine.
 
 ## State, messages, and updates
 
@@ -140,7 +140,7 @@ ok: 0 lint findings
 ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0
 ```
 
-We name our three files for `lint` because a bare `blood lint` also inspects fetched dependencies in v0.0.22. That broader run reports existing advice in `terminal` and `fuzzy`; the focused command checks the code we wrote without hiding dependency behavior from anyone who chooses the broader audit.
+We name our three files for `lint` because a bare `blood lint` also inspects fetched dependencies in v0.0.25. That broader run reports existing advice in `terminal` and `fuzzy`; the focused command checks the code we wrote without hiding dependency behavior from anyone who chooses the broader audit.
 
 ## A reset bug is visible in state and output
 
@@ -176,7 +176,7 @@ UI code and platform code now meet at a useful boundary: application decisions c
 cd ..
 blood new targetprobe
 cd targetprobe
-blood toolchain use 0.0.22
+blood toolchain use 0.0.25
 ```
 
 This package is intentionally small. Its manifest permits standard I/O and scheduling, and names the one function we export through the C ABI:
@@ -212,7 +212,7 @@ task width: 2
 
 `BLOOD_THREADS=2` is only a way to make this demonstration's native width predictable. It isn't required by the application, and it doesn't set a WebAssembly thread count.
 
-The v0.0.22 `PoolTasks` documentation specifies different behavior on single-threaded `wasm32` targets: tasks run inline, `Tasks.width()` returns 1, and no OS threads are created. The `.Scheduler` capability still describes scheduler authority; it doesn't promise parallel workers on every target. Our native run observes width 2, while the single-threaded WebAssembly statement is documented behavior that we did not execute in a Wasm runtime.
+The v0.0.25 `PoolTasks` documentation specifies different behavior on single-threaded `wasm32` targets: tasks run inline, `Tasks.width()` returns 1, and no OS threads are created. The `.Scheduler` capability still describes scheduler authority; it doesn't promise parallel workers on every target. Our native run observes width 2, while the single-threaded WebAssembly statement is documented behavior that we did not execute in a Wasm runtime.
 
 ## Build for WASI and freestanding WebAssembly
 
@@ -221,7 +221,7 @@ The two WebAssembly targets answer different questions:
 | Selection | Artifact and host boundary |
 | --- | --- |
 | Native default | A host executable; this example can use native standard I/O and a native task pool. |
-| `wasm32-wasip1` | A WASI executable rooted at `main`; in Blood v0.0.22 the available host system service is `std.sys.Stdio`. |
+| `wasm32-wasip1` | A WASI executable rooted at `main`; in Blood v0.0.25 the available host system service is `std.sys.Stdio`. |
 | `wasm32-unknown-unknown` | A freestanding module, here emitted as a `cdylib` rooted at `add`; there is no WASI startup or standard-I/O path in this artifact. |
 
 WebAssembly linking needs Clang with `wasm32` support and `wasm-ld`. The book's development shell supplies `wasm-ld` through `BLOOD_WASM_LD`. On another machine, install a suitable LLVM/LLD toolchain or set `BLOOD_CC` and `BLOOD_WASM_LD` explicitly. In particular, the upstream target documentation notes that Apple Command Line Tools alone lack the needed WebAssembly support.
@@ -241,7 +241,7 @@ BLOOD_CPU=generic blood build targetprobe.add \
     -o targetprobe-unknown.wasm
 ```
 
-Rooting the second build at `add` keeps the standard-I/O entry point out of that module. Both builds succeeded with Blood v0.0.22. With output paths shortened to the artifact names, the first produced:
+Rooting the second build at `add` keeps the standard-I/O entry point out of that module. Both builds succeeded with Blood v0.0.25. With output paths shortened to the artifact names, the first produced:
 
 ```text
 ok: built targetprobe.main -> targetprobe-wasi.wasm
@@ -253,7 +253,7 @@ The second produced:
 ok: built targetprobe -> targetprobe-unknown.wasm
 ```
 
-`BLOOD_CPU=generic` omits the optional target CPU flag. That includes WebAssembly's default SIMD128 selection, so this is a compatibility choice, not a claim of better performance. Without `generic`, v0.0.22 enables SIMD128 along with its other default WebAssembly features. Choose the CPU baseline from the machines or engines you intend to support, and measure any performance change with the actual workload.
+`BLOOD_CPU=generic` omits the optional target CPU flag. That includes WebAssembly's default SIMD128 selection, so this is a compatibility choice, not a claim of better performance. Without `generic`, v0.0.25 enables SIMD128 along with its other default WebAssembly features. Choose the CPU baseline from the machines or engines you intend to support, and measure any performance change with the actual workload.
 
 ## Inspect the artifacts we actually produced
 
@@ -334,4 +334,4 @@ That is the useful connection between UI structure and platform targets. Keep de
 
 ## Upstream references
 
-The API and platform distinctions in this chapter were checked against the v0.0.22 [`pkg/tui` README](https://github.com/anomalyco/blood/blob/v0.0.22/pkg/tui/README.md), [`pkg/ui` README](https://github.com/anomalyco/blood/blob/v0.0.22/pkg/ui/README.md), [FFI and WebAssembly guide](https://github.com/anomalyco/blood/blob/v0.0.22/docs/guide/ffi.md), [target table](https://github.com/anomalyco/blood/blob/v0.0.22/docs/targets.md), and [CPU defaults](https://github.com/anomalyco/blood/blob/v0.0.22/docs/blood-defaults.md#cpu). Live commands and focused experiments remain the deciding evidence for the output shown above.
+The API and platform distinctions in this chapter were checked against the v0.0.25 [`pkg/tui` README](https://github.com/anomalyco/blood/blob/v0.0.25/pkg/tui/README.md), [`pkg/ui` README](https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/README.md), [FFI and WebAssembly guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/ffi.md), [target table](https://github.com/anomalyco/blood/blob/v0.0.25/docs/targets.md), and [CPU defaults](https://github.com/anomalyco/blood/blob/v0.0.25/docs/blood-defaults.md#cpu). Live commands and focused experiments remain the deciding evidence for the output shown above.

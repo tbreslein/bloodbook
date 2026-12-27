@@ -2,7 +2,7 @@
 
 An independent guided tutorial, language reference, advanced companion, and performance handbook for [Blood](https://blood-lang.org). This repository is also a learning project: examples are developed and verified alongside the prose.
 
-**Status:** early construction. Most chapters are placeholders. The book currently targets **Blood v0.0.22**, which is early pre-alpha.
+**Status:** early construction. Most chapters are placeholders. The book currently targets **Blood v0.0.25**, which is early pre-alpha.
 
 ## Read and preview
 
