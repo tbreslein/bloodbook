@@ -1164,7 +1164,7 @@ assert_contains "$tmp/contracts-ord.log" '(contractlab:contractlab.ordered_rule)
 # Foreign Function Interface: call C, export to a generated header, and refuse undeclared native access.
 assert_exact "$tmp/ffi-lab.check" "$tmp/check.expected" "ffi-lab blood check"
 assert_exact "$tmp/ffi-lab.lint" "$tmp/lint.expected" "ffi-lab blood lint"
-printf 'ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n' > "$tmp/ffi-lab-test.expected"
+printf 'ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n' > "$tmp/ffi-lab-test.expected"
 assert_exact "$tmp/ffi-lab.test" "$tmp/ffi-lab-test.expected" "ffi-lab blood test"
 cat > "$tmp/ffi-lab-run.expected" <<'EOF'
 sum 198 across 3 bytes
@@ -1182,7 +1182,9 @@ status=0
 assert_status "$status" 0 "ffi-lab static library build"
 assert_contains "$tmp/ffi-static.log" 'ok: built ffilab -> ' "ffi-lab static library output"
 assert_contains "$ffi_build/ffilab.h" 'extern uint64_t ffilab_fold(const uint8_t *bytes_ptr, size_t bytes_len, uint32_t factor);' "ffi-lab generated C prototype"
+assert_contains "$ffi_build/ffilab.h" 'extern uint8_t ffilab_checked_u8(uint8_t value);' "ffi-lab generated narrow C prototype"
 assert_contains "$ffi_build/ffilab.h" 'extern int32_t blood_last_trap_code(void);' "ffi-lab generated trap helper"
+assert_contains "$ffi_build/ffilab.h" 'extern const char *blood_last_trap_msg(void);' "ffi-lab generated trap message helper"
 status=0
 (cd "$tmp/work/ffi-lab" && cc -I"$ffi_build" host.c "$ffi_build/libffilab.a" \
     -pthread -ldl -o "$ffi_build/ffilab-host" > "$tmp/ffi-cc.log" 2>&1) || status=$?
@@ -1190,8 +1192,8 @@ assert_status "$status" 0 "ffi-lab C host compile"
 status=0
 ("$ffi_build/ffilab-host" > "$tmp/ffi-host.out" 2>&1) || status=$?
 assert_status "$status" 0 "ffi-lab C host execution"
-printf '594\n' > "$tmp/ffi-host.expected"
-assert_exact "$tmp/ffi-host.out" "$tmp/ffi-host.expected" "ffi-lab exported function result"
+printf '594\n5\n0 1 1\n' > "$tmp/ffi-host.expected"
+assert_exact "$tmp/ffi-host.out" "$tmp/ffi-host.expected" "ffi-lab exported function results and trap report"
 
 ffi_missing="$tmp/ffi-missing"
 mkdir "$ffi_missing"

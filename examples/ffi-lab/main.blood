@@ -4,6 +4,8 @@ extern service Native {
     fn sum(bytes: [u8]) -> u64 = "ffilab_sum"
     fn each(bytes: [u8], visit: fn(u8, mut Tally), mut tally: Tally) = "ffilab_each"
     fn label_len(label: std.ffi.CStr) -> u64 = "ffilab_label_len"
+    fn checked_sub(a: i64, b: i64) -> i64 fails { std.os.Errno } = "ffilab_checked_sub"
+    fn maybe_label(present: i32) -> Option<std.ffi.CStr> = "ffilab_maybe_label"
 }
 
 @repr(C) @derive(Copy)
@@ -30,6 +32,11 @@ pub fn fold(bytes: [u8], factor: u32) -> u64 {
         total += bytes[i].to_u64()
     }
     total * factor.to_u64()
+}
+
+@export("ffilab_checked_u8")
+pub fn checked_u8(value: u8) -> u8 {
+    value + 1u8
 }
 
 pub fn main() fails { std.sys.IoError } {
@@ -71,7 +78,34 @@ test "C strings are NUL-terminated and validated" {
     }
 }
 
-test "the exported calculation is ordinary Blood code" {
+test "errno-returning C functions become typed failures" {
+    provide { Native } {
+        let good: Result<i64, std.os.Errno> = try Native.checked_sub(9, 4)
+        assert good is .Ok(5)
+        let bad: Result<i64, std.os.Errno> = try Native.checked_sub(4, 9)
+        match bad {
+            .Ok(_) => assert false,
+            .Err(std.os.Errno { code }) => assert code == std.os.EINVAL,
+        }
+        let overflow: Result<i64, std.os.Errno> = try Native.checked_sub(std.i64.MAX, -1)
+        match overflow {
+            .Ok(_) => assert false,
+            .Err(std.os.Errno { code }) => assert code == std.os.EINVAL,
+        }
+    }
+}
+
+test "nullable C strings map to Option" {
+    provide { Native } {
+        let present = Native.maybe_label(1)
+        assert present.is_some()
+        let absent = Native.maybe_label(0)
+        assert absent.is_none()
+    }
+}
+
+test "the exported calculations are ordinary Blood code" {
     let text: Vec<u8> = b"ABC"
     assert fold(text, 2) == 396
+    assert checked_u8(4) == 5
 }
