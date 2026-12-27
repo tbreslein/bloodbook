@@ -4,7 +4,7 @@ Package {
     entry: "wasmlab.main"
     toolchain: "0.0.25"
     ffi: Ffi {
-        symbols: ["host_log", "wasmlab_sum", "wasmlab_fill", "wasmlab_report"]
+        symbols: ["host_log", "wasmlab_sum", "wasmlab_fill", "wasmlab_report", "wasmlab_divide"]
         common: Link {
             ld_flags: ["--allow-undefined", "--export-memory"]
         }

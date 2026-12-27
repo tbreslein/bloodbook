@@ -2,7 +2,7 @@
 
 WebAssembly packages the same Blood functions for a host outside the native operating-system process. The host can be a WASI runtime, a browser, or a JavaScript engine such as Node.js. It supplies imports, reads and writes the module's exported linear memory, and calls exported functions through the C ABI. Those boundaries are where most WebAssembly bugs appear: an unmentioned import, a stale typed-array view, a pointer used after it was freed, or an owning Blood value mistaken for a host-readable buffer.
 
-We'll build a freestanding `wasmlab` module with three exports: a byte sum, a buffer filler, and a function that calls a host log import. Then we'll instantiate it from a small JavaScript host, exchange buffers through the exported allocation helpers, and inspect the results. The chapter builds on the [Foreign Function Interface](ffi.md) rules; WebAssembly keeps the same ABI discipline and adds linear memory and JavaScript value conventions.
+We'll build a freestanding `wasmlab` module with four exports: a byte sum, a buffer filler, a function that calls a host log import, and a division function used to observe a trap at the JavaScript boundary. Then we'll instantiate it from a small JavaScript host, exchange buffers through the exported allocation helpers, and inspect the results. The chapter builds on the [Foreign Function Interface](ffi.md) rules; WebAssembly keeps the same ABI discipline and adds linear memory and JavaScript value conventions.
 
 ## A package that targets a JavaScript host
 
@@ -12,9 +12,9 @@ The package declares the imported host function, the exported Blood functions, a
 {{#include ../../examples/wasm-lab/package.blood}}
 ```
 
-`host_log` is the only import. The three `wasmlab_*` names are exports. `--allow-undefined` lets the linker leave `host_log` as a module import for the host to supply, and `--export-memory` exports the module's linear memory under the name `memory`. Both flags belong in `common: Link { ld_flags: [...] }` in v0.0.25; there is no separate WebAssembly field in `Ffi`. That means this example is intentionally a freestanding-Wasm package, not a dual native/Wasm package: a native build would pass those linker flags to the native linker. Keep Wasm-only link configuration out of packages that also need native builds.
+`host_log` is the only import. The four `wasmlab_*` names are exports. `--allow-undefined` lets the linker leave `host_log` as a module import for the host to supply, and `--export-memory` exports the module's linear memory under the name `memory`. Both flags belong in `common: Link { ld_flags: [...] }` in v0.0.25; there is no separate WebAssembly field in `Ffi`. That means this example is intentionally a freestanding-Wasm package, not a dual native/Wasm package: a native build would pass those linker flags to the native linker. Keep Wasm-only link configuration out of packages that also need native builds.
 
-The Blood side declares the import with `extern service` and exports three non-generic functions:
+The Blood side declares the import with `extern service` and exports four non-generic functions:
 
 ```blood
 extern service Host {
@@ -43,6 +43,11 @@ pub fn report(value: u32) {
     provide { Host } {
         Host.log(value)
     }
+}
+
+@export("wasmlab_divide")
+pub fn divide(a: u32, b: u32) -> u32 {
+    a / b
 }
 ```
 
@@ -73,7 +78,7 @@ The generated module exports the Blood functions and the runtime helpers needed 
 ```text
 imports: env.host_log
 exports: memory, __wasm_call_ctors, blood_alloc, blood_free,
-         __blood_last_trap_ptr, wasmlab_sum, wasmlab_fill, wasmlab_report
+         __blood_last_trap_ptr, wasmlab_sum, wasmlab_fill, wasmlab_report, wasmlab_divide
 ```
 
 You can inspect that list from JavaScript with `WebAssembly.Module.imports` and `WebAssembly.Module.exports`. The import module is `env` in this build, so the host's import object supplies `env.host_log`.
@@ -95,6 +100,8 @@ It performs the boundary steps explicitly:
 5. It allocates a 4-byte output buffer, calls `wasmlab_fill(outputPtr, 4, 10)`, and reads back `[10, 11, 12, 13]` through a fresh view.
 6. It calls `wasmlab_report(42)`, which invokes the imported `host_log` and appends `42` to the host's `logs` array.
 7. It releases both buffers with `blood_free`.
+8. It keeps a view of `memory.buffer`, allocates a larger buffer that forces `memory.grow`, and checks that the old view is detached while the memory grew.
+9. It calls `wasmlab_divide(9, 3)`, then calls `wasmlab_divide(9, 0)` and catches the `WebAssembly.RuntimeError` (`unreachable`) raised by the trap.
 
 Run the host from the example directory:
 
@@ -108,9 +115,15 @@ The output is:
 sum 198
 fill 4 [10, 11, 12, 13]
 logs [42]
+grow 1 1
+divide 3 1
 ```
 
+The last two lines show two Wasm-specific boundaries. First, growing memory replaces the backing buffer, so the old `Uint8Array` view has length `0` (`grow 1 1`: memory grew, old view detached). Second, a trap in a freestanding Wasm export is visible to JavaScript as a `WebAssembly.RuntimeError` with message `unreachable`, not as the native sentinel-plus-trap-record convention (`divide 3 1`: valid quotient `3`, trap caught). The host must create new views after growth and catch runtime errors where a trapping call is possible.
+
 `blood_alloc(size_bytes, alignment)` takes a byte size and an alignment and returns a pointer; it returns zero when allocation fails, and the example's `alloc` helper checks that and throws. `blood_free(pointer, size_bytes)` takes the pointer and the same byte length used for the allocation. `__wasm_call_ctors` must run before the first call when it is exported; the exported allocation helpers and the exported Blood functions are otherwise ordinary module exports.
+
+The growth demonstration is concrete: a `Uint8Array` view of `memory.buffer` becomes detached (`length == 0`) after `memory.grow`, while `memory.buffer` points at the new storage. Recreate views after any allocation or call that may grow memory. A trap in a Wasm export terminates the WebAssembly call and surfaces as a JavaScript `RuntimeError` (`unreachable`); each host language/runtime may wrap that runtime error differently, so the JS host catches it explicitly. This is distinct from a native exported call, where the C ABI uses a zero sentinel and a thread-local trap record.
 
 ## Linear memory is the shared buffer
 
@@ -146,17 +159,18 @@ Putting the source files together, the Blood package is `package.blood` plus thi
 {{#include ../../examples/wasm-lab/main.blood}}
 ```
 
-The JavaScript host is the `host.mjs` file shown above. The book's check script runs `blood check`, `blood lint`, the freestanding WebAssembly build, and the Node host, pinning the host's import/export checks and three output lines. It does not run a native build for this package because the `common` link flags are WebAssembly-only. For the complete WebAssembly and FFI rules, inspect the pinned [FFI, C ABI and WebAssembly guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/ffi.md), [build target table](https://github.com/anomalyco/blood/blob/v0.0.25/docs/targets.md), [CPU defaults](https://github.com/anomalyco/blood/blob/v0.0.25/docs/blood-defaults.md#cpu), and [concurrency guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/concurrency.md), or run:
+The JavaScript host is the `host.mjs` file shown above. The book's check script runs `blood check`, `blood lint`, the freestanding WebAssembly build, and the Node host, pinning the host's import/export checks and five output lines. It does not run a native build for this package because the `common` link flags are WebAssembly-only. For the complete WebAssembly and FFI rules, inspect the pinned [FFI, C ABI and WebAssembly guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/ffi.md), [build target table](https://github.com/anomalyco/blood/blob/v0.0.25/docs/targets.md), [CPU defaults](https://github.com/anomalyco/blood/blob/v0.0.25/docs/blood-defaults.md#cpu), and [concurrency guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/concurrency.md), or run:
 
 ```sh
 blood guide ffi
 blood guide concurrency
 ```
 
-The example verifies successful calls and the host import under Node.js; it does not claim behavior in a browser, a WASI runtime, or multi-threaded WebAssembly host. WebAssembly and FFI remain pre-alpha and unaudited: crossing the host boundary is a trust decision, not a security boundary around untrusted host code.
+The example verifies successful calls, the host import, memory growth/view detachment, and a caught runtime trap under Node.js; it does not claim behavior in a browser, a WASI runtime, or multi-threaded WebAssembly host. WebAssembly and FFI remain pre-alpha and unaudited: crossing the host boundary is a trust decision, not a security boundary around untrusted host code.
 
 ## Exercises
 
 1. Add an exported `wasmlab_scale(mut out: [u8], factor: u8) -> u32` function that multiplies each byte by `factor` and returns the length. Add it to `ffi.symbols`, extend `host.mjs` with a buffer and a call (choose bytes and factor so each byte product fits in `u8`; the checked multiplication otherwise traps), rebuild the module, and rerun `node host.mjs wasmlab.wasm`.
 2. Add a second host import `host_note(value: u32)` alongside `host_log`. Update the manifest symbols, the `Host` extern service, `report`, and the JavaScript import object, rebuild the module, and rerun the host so ordering the two calls produces two entries in `logs`.
 3. Remove `--export-memory` from the package link flags, rebuild the module, and run the host. At which step does the host fail, and why does importing the module still succeed?
+4. Move the large `growSize` allocation in `host.mjs` between creating the input `Uint8Array` view and writing its bytes. What happens when the script writes through the old view, and how does recreating the view from `memory.buffer` change the result?

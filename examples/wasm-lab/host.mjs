@@ -27,6 +27,7 @@ const expectedExports = [
     'wasmlab_sum',
     'wasmlab_fill',
     'wasmlab_report',
+    'wasmlab_divide',
 ];
 const exportedNames = WebAssembly.Module.exports(module).map((item) => item.name);
 if (
@@ -61,3 +62,23 @@ console.log(`logs [${logs.join(', ')}]`);
 
 e.blood_free(inputPtr, 3);
 e.blood_free(outputPtr, 4);
+
+const beforeBytes = e.memory.buffer.byteLength;
+const staleView = new Uint8Array(e.memory.buffer);
+const growSize = beforeBytes + 65536;
+const growPtr = alloc(growSize);
+const grew = e.memory.buffer.byteLength > beforeBytes;
+const oldViewDetached = staleView.length === 0;
+console.log(`grow ${grew ? 1 : 0} ${oldViewDetached ? 1 : 0}`);
+e.blood_free(growPtr, growSize);
+
+const quotient = e.wasmlab_divide(9, 3);
+let divideTrapped = 0;
+try {
+    e.wasmlab_divide(9, 0);
+} catch (error) {
+    if (error instanceof WebAssembly.RuntimeError && error.message.includes('unreachable')) {
+        divideTrapped = 1;
+    }
+}
+console.log(`divide ${quotient} ${divideTrapped}`);

@@ -1224,6 +1224,8 @@ cat > "$tmp/wasm-lab-host.expected" <<'EOF'
 sum 198
 fill 4 [10, 11, 12, 13]
 logs [42]
+grow 1 1
+divide 3 1
 EOF
 assert_exact "$tmp/wasm-lab-host.log" "$tmp/wasm-lab-host.expected" "wasm-lab JavaScript host output"
 
