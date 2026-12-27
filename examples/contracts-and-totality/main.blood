@@ -15,7 +15,34 @@ pub fn matching_key<K: Eq>(a: K, b: K) -> u64 requires a == b ensures { r => r =
     1
 }
 
-@derive(Copy, Eq)
+priv fn increasing_key<K: Ord>(a: K, b: K) -> u64 requires a < b ensures { r => r == 1 } {
+    1
+}
+
+@derive(Copy)
+pub struct SlotFailure {
+    code: u64,
+}
+
+priv fn failing_slot(slot: u64) -> u64 fails { SlotFailure } ensures { r => r == 99 } {
+    fail SlotFailure { code: slot }
+}
+
+priv fn in_small_slots(slot: u64) -> bool {
+    let found = false
+    for i in 0..10 {
+        if i == slot {
+            found = true
+        }
+    }
+    found
+}
+
+priv fn bounded_slot(slot: u64) -> u64 requires in_small_slots(slot) requires slot < 5 ensures { r => r == slot } ensures { r => r <= 4 } {
+    slot
+}
+
+@derive(Copy, Eq, Ord)
 pub struct Key {
     id: u64,
 }
@@ -66,7 +93,19 @@ test "a refined slot carries its own validity rule" {
     assert Slot.check(3).is_none()
 }
 
-test "a generic contract accepts a total concrete equality operation" {
+test "a generic contract accepts total concrete equality and ordering operations" {
     assert matching_key(4u64, 4u64) == 1
     assert matching_key(Key { id: 7 }, Key { id: 7 }) == 1
+    assert increasing_key(4u64, 9u64) == 1
+    assert increasing_key(Key { id: 4 }, Key { id: 9 }) == 1
+}
+
+test "a failed call skips the postcondition" {
+    let failed = try failing_slot(7)
+    assert failed.is_err()
+}
+
+test "multiple clauses and a total helper" {
+    assert bounded_slot(0) == 0
+    assert bounded_slot(4) == 4
 }

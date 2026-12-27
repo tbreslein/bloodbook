@@ -1035,7 +1035,7 @@ assert_exact "$tmp/linear-restored.test" "$tmp/linear-resources-test.expected" "
 # Contracts and Totality: observe contract traps, a static precondition refusal, and a non-total specialization.
 assert_exact "$tmp/contracts-and-totality.check" "$tmp/check.expected" "contracts-and-totality blood check"
 assert_exact "$tmp/contracts-and-totality.lint" "$tmp/lint.expected" "contracts-and-totality blood lint"
-printf 'ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n' > "$tmp/contracts-and-totality-test.expected"
+printf 'ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n' > "$tmp/contracts-and-totality-test.expected"
 assert_exact "$tmp/contracts-and-totality.test" "$tmp/contracts-and-totality-test.expected" "contracts-and-totality blood test"
 cat > "$tmp/contracts-and-totality-run.expected" <<'EOF'
 next slot: 2
@@ -1104,6 +1104,62 @@ status=0
 assert_status "$status" 1 "contracts helper totality refusal"
 assert_contains "$tmp/contracts-helper.log" '[check] rejected totality_violation: a `requires`, `ensures` or `where` rule may only call functions the compiler can show always return' "contracts helper totality diagnostic"
 assert_contains "$tmp/contracts-helper.log" 'pub fn guarded_slot(slot: u64) -> u64 requires allowed_slots()' "contracts helper totality source"
+
+contracts_pure="$tmp/contracts-pure"
+mkdir "$contracts_pure"
+cp "$tmp/work/contracts-and-totality/package.blood" \
+    "$tmp/work/contracts-and-totality/main.blood" "$contracts_pure/"
+cat >> "$contracts_pure/main.blood" <<'EOF'
+
+pub fn mutated_rule(x: u64) -> u64 requires ({ let y = x; y = y + 1; y > 0 }) {
+    x
+}
+EOF
+status=0
+(cd "$contracts_pure" && blood check > "$tmp/contracts-pure.log" 2>&1) || status=$?
+assert_status "$status" 1 "contracts read-only clause refusal"
+assert_contains "$tmp/contracts-pure.log" '[check] unsupported construct: requires: a `requires` or `ensures` rule only reads' "contracts read-only clause diagnostic"
+assert_contains "$tmp/contracts-pure.log" 'requires ({ let y = x; y = y + 1; y > 0 })' "contracts read-only clause source"
+
+contracts_ord="$tmp/contracts-ordering"
+mkdir "$contracts_ord"
+cp "$tmp/work/contracts-and-totality/package.blood" \
+    "$tmp/work/contracts-and-totality/main.blood" "$contracts_ord/"
+cat >> "$contracts_ord/main.blood" <<'EOF'
+
+@derive(Copy)
+priv struct BadOrder {
+    id: u64,
+}
+
+impl Ord for BadOrder {
+    fn cmp(a: BadOrder, b: BadOrder) -> Ordering {
+        Ordering.Equal
+    }
+
+    fn unordered(v: BadOrder) -> bool {
+        BadOrder.unordered(v)
+    }
+}
+
+priv fn ordered_rule<T: Ord>(a: T, b: T) -> bool requires a < b {
+    true
+}
+
+pub fn ord_main() {
+    let _ = ordered_rule(BadOrder { id: 1 }, BadOrder { id: 2 })
+}
+EOF
+(
+    cd "$contracts_ord"
+    blood check > "$tmp/contracts-ord-check.log"
+)
+assert_exact "$tmp/contracts-ord-check.log" "$tmp/check.expected" "contracts ordering generic check"
+status=0
+(cd "$contracts_ord" && blood run contractlab.ord_main > "$tmp/contracts-ord.log" 2>&1) || status=$?
+assert_status "$status" 1 "contracts ordering specialization refusal"
+assert_contains "$tmp/contracts-ord.log" '[access] rejected totality_violation: a `requires`, `ensures` or `where` rule may only call functions the compiler can show always return' "contracts ordering totality diagnostic"
+assert_contains "$tmp/contracts-ord.log" '(contractlab:contractlab.ordered_rule)' "contracts ordering contract location"
 
 # Foreign Function Interface: call C, export to a generated header, and refuse undeclared native access.
 assert_exact "$tmp/ffi-lab.check" "$tmp/check.expected" "ffi-lab blood check"
