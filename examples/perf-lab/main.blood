@@ -1,0 +1,106 @@
+namespace perflab
+
+pub const SAMPLE: str = "10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160"
+
+pub fn sum_split(text: str) -> u64 {
+    let total = 0u64
+    for part in text.split(",") {
+        let value = std.num.parse_u64(part) ?? 0
+        total += value
+    }
+    total
+}
+
+pub fn sum_streaming(text: str) -> u64 {
+    let bytes: [u8] = text
+    let total = 0u64
+    let current = 0u64
+    let in_number = false
+    let valid = true
+    for byte in bytes {
+        if byte >= '0' && byte <= '9' {
+            current = current * 10u64 + (byte - '0').to_u64()
+            in_number = true
+        } else if byte == ',' {
+            if valid && in_number {
+                total += current
+            }
+            current = 0
+            in_number = false
+            valid = true
+        } else {
+            valid = false
+        }
+    }
+    if valid && in_number {
+        total += current
+    }
+    total
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.SystemStdio } {
+        let a = std.perf.heap_allocs()
+        let split = sum_split(SAMPLE).black_box()
+        let b = std.perf.heap_allocs()
+        let stream = sum_streaming(SAMPLE).black_box()
+        let c = std.perf.heap_allocs()
+        std.sys.Stdio.write_out("split $split allocs ${b - a}; stream $stream allocs ${c - b}\n")?
+    }
+}
+
+test "streaming and split sums agree across punctuation" {
+    let samples: Vec<str> = [
+        "",
+        "1",
+        "1,2,3",
+        "10,20,30,40",
+        " 7 , 8 ,9 ",
+        "1,,3",
+        "7,8,",
+        "007,08,9",
+        "1,2x,3",
+        "100,200,300,400,500",
+    ]
+    for sample in samples {
+        assert sum_split(sample) == sum_streaming(sample)
+    }
+}
+
+test "streaming parser performs no heap allocations" {
+    let before = std.perf.heap_allocs()
+    let sum = sum_streaming(SAMPLE).black_box()
+    let after = std.perf.heap_allocs()
+    assert sum == 1360
+    assert after == before
+
+    let split_before = std.perf.heap_allocs()
+    let split_sum = sum_split(SAMPLE).black_box()
+    let split_after = std.perf.heap_allocs()
+    assert split_sum == sum
+    assert split_after > split_before
+}
+
+pub fn baseline_main() -> u8 {
+    if sum_split(SAMPLE).black_box() == 0 { 1u8 } else { 0u8 }
+}
+
+pub fn streaming_main() -> u8 {
+    if sum_streaming(SAMPLE).black_box() == 0 { 1u8 } else { 0u8 }
+}
+
+pub fn bench_sum_split(mut b: std.perf.Bencher) -> u64 {
+    let result = 0u64
+    while b.step() {
+        result = sum_split(SAMPLE)
+    }
+    result
+}
+
+pub fn bench_sum_streaming(mut b: std.perf.Bencher) -> u64 {
+    let result = 0u64
+    while b.step() {
+        result = sum_streaming(SAMPLE)
+    }
+    result
+}

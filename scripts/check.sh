@@ -410,7 +410,9 @@ for project in examples/*; do
             blood pkg fetch > "$tmp/$name.fetch"
         fi
         blood check > "$tmp/$name.check"
-        if [[ "$name" == airlock ]]; then
+        if [[ "$name" == wasm-lab ]]; then
+            blood lint > "$tmp/$name.lint"
+        elif [[ "$name" == airlock ]]; then
             blood lint main.blood main_tests.blood > "$tmp/$name.lint"
             blood test --engine native --timeout 10 > "$tmp/$name.test"
         elif [[ "$name" == chapterdesk ]]; then
@@ -423,10 +425,10 @@ for project in examples/*; do
         if [[ "$name" == targetprobe ]]; then
             BLOOD_CPU=generic blood build -o "$tmp/$name"
             BLOOD_THREADS=2 BLOOD_CPU=generic blood run > "$tmp/$name.run"
-        else
+        elif [[ "$name" != wasm-lab ]]; then
             blood build -o "$tmp/$name"
         fi
-        if [[ "$name" != chapterdesk && "$name" != targetprobe ]]; then
+        if [[ "$name" != chapterdesk && "$name" != targetprobe && "$name" != wasm-lab ]]; then
             blood run > "$tmp/$name.run"
         fi
     )
@@ -471,6 +473,7 @@ assert_contains "$tmp/stdlib-abi-default.log" "error: no match for 'abi.*'" "abi
 assert_contains "$tmp/guide-list.actual" 'std' "guide topic list"
 assert_contains "$tmp/guide-perf.actual" 'std.perf.Bencher' "performance guide Bencher"
 assert_contains "$tmp/guide-perf.actual" 'Any matched benchmark declaring `needs` exits 1' "benchmark service boundary"
+assert_contains "$tmp/guide-perf.actual" 'exits 2 if instructions, allocations or copies rise' "performance guide comparison exit contract"
 assert_contains "$tmp/stdlib-vec.map" 'pub fn std.Vec.get_view<T>(v: std.Vec<T>, i: u64) -> std.Option<view T>' "Vec module signature map"
 assert_contains "$tmp/layout-mem.map" 'pub fn std.mem.size_of<T: ?Discard>() -> u64 = @intrinsic("size_of")' "size_of inspection signature"
 assert_contains "$tmp/layout-mem.map" 'pub fn std.mem.align_of<T: ?Discard>() -> u64 = @intrinsic("align_of")' "align_of inspection signature"
@@ -1028,6 +1031,243 @@ cp "$tmp/work/linear-resources/main.blood" "$linear/main.blood"
 )
 assert_exact "$tmp/linear-restored.check" "$tmp/check.expected" "linear-resources final restored blood check"
 assert_exact "$tmp/linear-restored.test" "$tmp/linear-resources-test.expected" "linear-resources final restored tests"
+
+# Contracts and Totality: observe contract traps, a static precondition refusal, and a non-total specialization.
+assert_exact "$tmp/contracts-and-totality.check" "$tmp/check.expected" "contracts-and-totality blood check"
+assert_exact "$tmp/contracts-and-totality.lint" "$tmp/lint.expected" "contracts-and-totality blood lint"
+printf 'ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n' > "$tmp/contracts-and-totality-test.expected"
+assert_exact "$tmp/contracts-and-totality.test" "$tmp/contracts-and-totality-test.expected" "contracts-and-totality blood test"
+cat > "$tmp/contracts-and-totality-run.expected" <<'EOF'
+next slot: 2
+matching keys: 1
+slot 3: rejected
+EOF
+assert_exact "$tmp/contracts-and-totality.run" "$tmp/contracts-and-totality-run.expected" "contracts-and-totality program output"
+
+contracts="$tmp/contracts-sequence"
+mkdir "$contracts"
+cp "$tmp/work/contracts-and-totality/package.blood" \
+    "$tmp/work/contracts-and-totality/main.blood" "$contracts/"
+status=0
+(cd "$contracts" && blood run contractlab.requires_main > "$tmp/contracts-requires.log" 2>&1) || status=$?
+assert_status "$status" 101 "contracts requires violation"
+assert_contains "$tmp/contracts-requires.log" 'blood blame: caller contractlab:contractlab.requires_main (expr 6)' "contracts requires blame"
+assert_contains "$tmp/contracts-requires.log" 'blood trap: requires_violation in contractlab:contractlab.next_slot at main.blood:5' "contracts requires diagnostic"
+
+status=0
+(cd "$contracts" && blood run contractlab.ensures_main > "$tmp/contracts-ensures.log" 2>&1) || status=$?
+assert_status "$status" 101 "contracts ensures violation"
+assert_contains "$tmp/contracts-ensures.log" 'blood blame: callee contractlab:contractlab.skipped_slot (expr 0)' "contracts ensures blame"
+assert_contains "$tmp/contracts-ensures.log" 'blood trap: ensures_violation in contractlab:contractlab.skipped_slot at main.blood:10' "contracts ensures diagnostic"
+
+status=0
+(cd "$contracts" && blood run contractlab.totality_main > "$tmp/contracts-totality.log" 2>&1) || status=$?
+assert_status "$status" 1 "contracts non-total specialization refusal"
+assert_contains "$tmp/contracts-totality.log" '[access] rejected totality_violation: a `requires`, `ensures` or `where` rule may only call functions the compiler can show always return' "contracts totality diagnostic"
+assert_contains "$tmp/contracts-totality.log" '(contractlab:contractlab.matching_key)' "contracts totality contract location"
+assert_contains "$tmp/contracts-totality.log" '14 | pub fn matching_key<K: Eq>(a: K, b: K) -> u64 requires a == b ensures { r => r == 1 } {' "contracts totality source line"
+
+status=0
+(cd "$contracts" && blood build contractlab.totality_main -o "$contracts/totality" > "$tmp/contracts-totality-build.log" 2>&1) || status=$?
+assert_status "$status" 1 "contracts non-total specialized build refusal"
+assert_contains "$tmp/contracts-totality-build.log" '[access] rejected totality_violation' "contracts specialized build diagnostic"
+
+cat >> "$contracts/main.blood" <<'EOF'
+
+test "literal precondition" {
+    let _ = next_slot(3)
+}
+EOF
+status=0
+(cd "$contracts" && blood check > "$tmp/contracts-literal.log" 2>&1) || status=$?
+assert_status "$status" 1 "contracts literal precondition refusal"
+assert_contains "$tmp/contracts-literal.log" '[check] rejected contract_violation_static: the arguments here always break a `requires` of the function called' "contracts static precondition diagnostic"
+assert_contains "$tmp/contracts-literal.log" 'let _ = next_slot(3)' "contracts static precondition source"
+
+contracts_helpers="$tmp/contracts-helpers"
+mkdir "$contracts_helpers"
+cp "$tmp/work/contracts-and-totality/package.blood" \
+    "$tmp/work/contracts-and-totality/main.blood" "$contracts_helpers/"
+cat >> "$contracts_helpers/main.blood" <<'EOF'
+
+priv fn allowed_slots() -> bool {
+    let allowed: Vec<u64> = [0, 1]
+    allowed.contains(1)
+}
+
+pub fn guarded_slot(slot: u64) -> u64 requires allowed_slots() {
+    slot
+}
+EOF
+status=0
+(cd "$contracts_helpers" && blood check > "$tmp/contracts-helper.log" 2>&1) || status=$?
+assert_status "$status" 1 "contracts helper totality refusal"
+assert_contains "$tmp/contracts-helper.log" '[check] rejected totality_violation: a `requires`, `ensures` or `where` rule may only call functions the compiler can show always return' "contracts helper totality diagnostic"
+assert_contains "$tmp/contracts-helper.log" 'pub fn guarded_slot(slot: u64) -> u64 requires allowed_slots()' "contracts helper totality source"
+
+# Foreign Function Interface: call C, export to a generated header, and refuse undeclared native access.
+assert_exact "$tmp/ffi-lab.check" "$tmp/check.expected" "ffi-lab blood check"
+assert_exact "$tmp/ffi-lab.lint" "$tmp/lint.expected" "ffi-lab blood lint"
+printf 'ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n' > "$tmp/ffi-lab-test.expected"
+assert_exact "$tmp/ffi-lab.test" "$tmp/ffi-lab-test.expected" "ffi-lab blood test"
+cat > "$tmp/ffi-lab-run.expected" <<'EOF'
+sum 198 across 3 bytes
+label length 5
+folded 594
+EOF
+assert_exact "$tmp/ffi-lab.run" "$tmp/ffi-lab-run.expected" "ffi-lab program output"
+
+ffi_build="$tmp/ffi-lab-build"
+mkdir "$ffi_build"
+status=0
+(cd "$tmp/work/ffi-lab" && blood build ffilab --emit staticlib \
+    --emit-header "$ffi_build/ffilab.h" -o "$ffi_build/libffilab.a" \
+    > "$tmp/ffi-static.log" 2>&1) || status=$?
+assert_status "$status" 0 "ffi-lab static library build"
+assert_contains "$tmp/ffi-static.log" 'ok: built ffilab -> ' "ffi-lab static library output"
+assert_contains "$ffi_build/ffilab.h" 'extern uint64_t ffilab_fold(const uint8_t *bytes_ptr, size_t bytes_len, uint32_t factor);' "ffi-lab generated C prototype"
+assert_contains "$ffi_build/ffilab.h" 'extern int32_t blood_last_trap_code(void);' "ffi-lab generated trap helper"
+status=0
+(cd "$tmp/work/ffi-lab" && cc -I"$ffi_build" host.c "$ffi_build/libffilab.a" \
+    -pthread -ldl -o "$ffi_build/ffilab-host" > "$tmp/ffi-cc.log" 2>&1) || status=$?
+assert_status "$status" 0 "ffi-lab C host compile"
+status=0
+("$ffi_build/ffilab-host" > "$tmp/ffi-host.out" 2>&1) || status=$?
+assert_status "$status" 0 "ffi-lab C host execution"
+printf '594\n' > "$tmp/ffi-host.expected"
+assert_exact "$tmp/ffi-host.out" "$tmp/ffi-host.expected" "ffi-lab exported function result"
+
+ffi_missing="$tmp/ffi-missing"
+mkdir "$ffi_missing"
+cp "$tmp/work/ffi-lab/package.blood" "$tmp/work/ffi-lab/main.blood" \
+    "$tmp/work/ffi-lab/native.c" "$ffi_missing/"
+sed -i.bak '/^    ffi: Ffi {$/,/^    }$/d' "$ffi_missing/package.blood"
+rm "$ffi_missing/package.blood.bak"
+status=0
+(cd "$ffi_missing" && blood check > "$tmp/ffi-missing.log" 2>&1) || status=$?
+assert_status "$status" 1 "ffi-lab missing ffi declaration refusal"
+assert_contains "$tmp/ffi-missing.log" '[check] rejected service_wiring: cannot provide `ffilab.Native`: package does not declare capability `.Ffi`' "ffi-lab missing ffi declaration diagnostic"
+assert_contains "$tmp/ffi-missing.log" 'hint: declare `ffi: .Some { value: Ffi { symbols: ["..."] } }` in `package.blood`' "ffi-lab missing ffi declaration hint"
+
+# WebAssembly: build a freestanding module and run the Node.js host against its imports and exports.
+assert_exact "$tmp/wasm-lab.check" "$tmp/check.expected" "wasm-lab blood check"
+assert_exact "$tmp/wasm-lab.lint" "$tmp/lint.expected" "wasm-lab blood lint"
+status=0
+(cd "$tmp/work/wasm-lab" && BLOOD_CPU=generic blood build wasmlab.sum \
+    --target wasm32-unknown-unknown --emit cdylib -o "$tmp/wasm-lab.wasm" \
+    > "$tmp/wasm-lab-build.log" 2>&1) || status=$?
+assert_status "$status" 0 "wasm-lab freestanding build"
+assert_contains "$tmp/wasm-lab-build.log" 'ok: built wasmlab -> ' "wasm-lab freestanding build output"
+status=0
+node "$tmp/work/wasm-lab/host.mjs" "$tmp/wasm-lab.wasm" \
+    > "$tmp/wasm-lab-host.log" 2>&1 || status=$?
+assert_status "$status" 0 "wasm-lab JavaScript host"
+cat > "$tmp/wasm-lab-host.expected" <<'EOF'
+sum 198
+fill 4 [10, 11, 12, 13]
+logs [42]
+EOF
+assert_exact "$tmp/wasm-lab-host.log" "$tmp/wasm-lab-host.expected" "wasm-lab JavaScript host output"
+
+# Safe SIMD: compare scalar/vector tails, observe bounds and checked-lane traps, and inspect proofs.
+assert_exact "$tmp/simd-lab.check" "$tmp/check.expected" "simd-lab blood check"
+assert_exact "$tmp/simd-lab.lint" "$tmp/lint.expected" "simd-lab blood lint"
+printf 'ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n' > "$tmp/simd-lab-test.expected"
+assert_exact "$tmp/simd-lab.test" "$tmp/simd-lab-test.expected" "simd-lab blood test"
+printf 'simd 13, scalar 13\n' > "$tmp/simd-lab-run.expected"
+assert_exact "$tmp/simd-lab.run" "$tmp/simd-lab-run.expected" "simd-lab program output"
+status=0
+(cd "$tmp/work/simd-lab" && blood run simdlab.oob_main > "$tmp/simd-oob.log" 2>&1) || status=$?
+assert_status "$status" 101 "simd-lab out-of-bounds load trap"
+assert_contains "$tmp/simd-oob.log" 'blood trap: bounds_check in simdlab:simdlab.oob_main at main.blood:28' "simd-lab out-of-bounds trap line"
+status=0
+(cd "$tmp/work/simd-lab" && blood run simdlab.overflow_main > "$tmp/simd-overflow.log" 2>&1) || status=$?
+assert_status "$status" 101 "simd-lab checked lane overflow trap"
+assert_contains "$tmp/simd-overflow.log" 'blood trap: integer_overflow in simdlab:simdlab.overflow_main at main.blood:64' "simd-lab overflow trap line"
+status=0
+(cd "$tmp/work/simd-lab" && blood profile simdlab.count_lower --prove > "$tmp/simd-prove.log" 2>&1) || status=$?
+assert_status "$status" 0 "simd-lab prove inspection"
+assert_contains "$tmp/simd-prove.log" 'prove simdlab.count_lower' "simd-lab prove entry"
+assert_contains "$tmp/simd-prove.log" '[LOOP] CHECKED  int_add  main.blood:19:9' "simd-lab prove checked line"
+assert_contains "$tmp/simd-prove.log" '[LOOP] PROVED  int_add  main.blood:20:9' "simd-lab prove proved line"
+assert_contains "$tmp/simd-prove.log" '1 proved, 1 checked (50.0% loop-proved)' "simd-lab prove summary"
+(cd "$tmp/work/simd-lab" && blood map --sig std/simd.blood > "$tmp/simd-api.map")
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.load(bytes: [u8], at: u64) -> simd<u8, 16> = @intrinsic("simd_load")' "simd u8x16 load signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x32.load(bytes: [u8], at: u64) -> simd<u8, 32> = @intrinsic("simd_load")' "simd u8x32 load signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x64.load(bytes: [u8], at: u64) -> simd<u8, 64> = @intrinsic("simd_load")' "simd u8x64 load signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.i8x16.splat(x: i8) -> simd<i8, 16> = @intrinsic("simd_splat")' "simd i8 shape signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.f32x4.splat(x: f32) -> simd<f32, 4> = @intrinsic("simd_splat")' "simd float shape signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.load_slice(bytes: [u8], at: u64) -> simd<u8, 16> = @intrinsic("simd_load_slice")' "simd u8x16 load_slice signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.store(v: simd<u8, 16>, mut dst: [u8], at: u64) = @intrinsic("simd_store")' "simd u8x16 store signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.store_slice(v: simd<u8, 16>, mut dst: [u8], at: u64) = @intrinsic("simd_store_slice")' "simd u8x16 store_slice signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.lane(v: simd<u8, 16>, i: u64) -> u8 = @intrinsic("simd_lane")' "simd u8x16 lane signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.load_tail(bytes: [u8], at: u64, pad: u8) -> simd<u8, 16> requires at <= bytes.len' "simd u8x16 load_tail signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx16.bitmask(m: simd<bool, 16>) -> u32 = @intrinsic("simd_movemask")' "simd boolx16 bitmask signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx32.bitmask(m: simd<bool, 32>) -> u32 = @intrinsic("simd_movemask")' "simd boolx32 bitmask signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx64.bitmask(m: simd<bool, 64>) -> u64 = @intrinsic("simd_movemask")' "simd boolx64 bitmask signature"
+
+# Performance workbench: deterministic counters, allocation profiles, and benchmarks.
+assert_exact "$tmp/perf-lab.check" "$tmp/check.expected" "perf-lab blood check"
+assert_exact "$tmp/perf-lab.lint" "$tmp/lint.expected" "perf-lab blood lint"
+printf 'ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0\n' > "$tmp/perf-lab-test.expected"
+assert_exact "$tmp/perf-lab.test" "$tmp/perf-lab-test.expected" "perf-lab blood test"
+printf 'split 1360 allocs 2; stream 1360 allocs 0\n' > "$tmp/perf-lab-run.expected"
+assert_exact "$tmp/perf-lab.run" "$tmp/perf-lab-run.expected" "perf-lab program output"
+status=0
+(cd "$tmp/work/perf-lab" && blood profile perflab.baseline_main --alloc \
+    > "$tmp/perf-baseline.prof" 2>&1) || status=$?
+assert_status "$status" 0 "perf-lab baseline allocation profile"
+assert_contains "$tmp/perf-baseline.prof" 'ALLOC: allocs 2  bytes 592B (296.0 B/alloc)  buf-copies 0  runtime-sites=2  static-relocs=15' "perf-lab baseline allocation counts"
+assert_contains "$tmp/perf-baseline.prof" '392B  1x  elem=24B  std.split_single_byte' "perf-lab baseline first allocation site"
+assert_contains "$tmp/perf-baseline.prof" '200B  1x  elem=24B  std.split_single_byte' "perf-lab baseline second allocation site"
+assert_contains "$tmp/perf-baseline.prof" '[via perflab.sum_split]' "perf-lab baseline allocation site"
+status=0
+(cd "$tmp/work/perf-lab" && blood profile perflab.streaming_main --alloc \
+    > "$tmp/perf-streaming.prof" 2>&1) || status=$?
+assert_status "$status" 0 "perf-lab streaming allocation profile"
+assert_contains "$tmp/perf-streaming.prof" 'ALLOC: allocs 0  bytes 0B  buf-copies 0  runtime-sites=0  static-relocs=15' "perf-lab streaming allocation counts"
+status=0
+(cd "$tmp/work/perf-lab" && blood bench --samples 3 > "$tmp/perf-bench.log" 2>&1) || status=$?
+assert_status "$status" 0 "perf-lab benchmark run"
+assert_contains "$tmp/perf-bench.log" 'perflab.bench_sum_split' "perf-lab split benchmark listed"
+assert_contains "$tmp/perf-bench.log" 'perflab.bench_sum_streaming' "perf-lab streaming benchmark listed"
+assert_contains "$tmp/perf-bench.log" 'bench: 2 benchmarks (-O3)' "perf-lab benchmark summary"
+status=0
+(cd "$tmp/work/perf-lab" && blood bench --samples 3 --save perf-base \
+    > "$tmp/perf-bench-save.log" 2>&1) || status=$?
+assert_status "$status" 0 "perf-lab benchmark save"
+assert_contains "$tmp/perf-bench-save.log" 'saved baseline: .blood/bench/perf-base.jsonl' "perf-lab benchmark save path"
+status=0
+(cd "$tmp/work/perf-lab" && blood bench --samples 3 --compare perf-base \
+    > "$tmp/perf-bench-compare.log" 2>&1) || status=$?
+assert_status "$status" 0 "perf-lab benchmark compare"
+assert_contains "$tmp/perf-bench-compare.log" 'bench: 2 benchmarks (-O3)' "perf-lab benchmark compare output"
+status=0
+(cd "$tmp/work/perf-lab" && blood profile perflab.streaming_main --alloc --save perf-prof \
+    > "$tmp/perf-prof-save.log" 2>&1) || status=$?
+assert_status "$status" 0 "perf-lab profile save"
+assert_contains "$tmp/perf-prof-save.log" 'SAVED: .blood/profile/perf-prof.jsonl' "perf-lab profile save path"
+status=0
+(cd "$tmp/work/perf-lab" && blood profile perflab.streaming_main --alloc --compare perf-prof \
+    > "$tmp/perf-prof-compare.log" 2>&1) || status=$?
+assert_status "$status" 0 "perf-lab profile compare"
+assert_contains "$tmp/perf-prof-compare.log" 'COMPARE (perf-prof)' "perf-lab profile compare output"
+blood bench -h > "$tmp/perf-bench-help.actual"
+assert_contains "$tmp/perf-bench-help.actual" '--samples=VAL' "perf bench help samples"
+assert_contains "$tmp/perf-bench-help.actual" '--save=VAL' "perf bench help save"
+assert_contains "$tmp/perf-bench-help.actual" '--compare=VAL' "perf bench help compare"
+blood profile -h > "$tmp/perf-profile-help.actual"
+assert_contains "$tmp/perf-profile-help.actual" '--lines' "perf profile help lines"
+assert_contains "$tmp/perf-profile-help.actual" '--callers=VAL' "perf profile help callers"
+assert_contains "$tmp/perf-profile-help.actual" '--heap-live' "perf profile help heap-live"
+assert_contains "$tmp/perf-profile-help.actual" '--against=VAL' "perf profile help against"
+assert_contains "$tmp/perf-profile-help.actual" '--static' "perf profile help static"
+assert_contains "$tmp/perf-profile-help.actual" '--no-checksum' "perf profile help checksum"
+assert_contains "$tmp/perf-profile-help.actual" '--sampler=VAL' "perf profile help sampler"
+assert_contains "$tmp/perf-profile-help.actual" '--fn=VAL' "perf profile help fn"
+assert_contains "$tmp/perf-profile-help.actual" '--asm' "perf profile help asm"
+assert_contains "$tmp/perf-profile-help.actual" '--save=VAL' "perf profile help save"
+assert_contains "$tmp/perf-profile-help.actual" '--compare=VAL' "perf profile help compare"
 
 chapterdesk="$tmp/chapterdesk-sequence"
 mkdir "$chapterdesk"

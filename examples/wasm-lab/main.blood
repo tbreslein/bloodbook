@@ -1,0 +1,31 @@
+namespace wasmlab
+
+extern service Host {
+    fn log(value: u32) = "host_log"
+}
+
+@export("wasmlab_sum")
+pub fn sum(bytes: [u8]) -> u64 {
+    let total = 0u64
+    for byte in bytes {
+        total += byte.to_u64()
+    }
+    total
+}
+
+@export("wasmlab_fill")
+pub fn fill(mut out: [u8], seed: u8) -> u32 {
+    for i in 0..out.len() {
+        out[i] = seed + i.to_u8()
+    }
+    out.len().to_u32()
+}
+
+@export("wasmlab_report")
+pub fn report(value: u32) {
+    provide { Host } {
+        Host.log(value)
+    }
+}
+
+pub fn main() {}

@@ -1,3 +1,240 @@
 # Contracts and Totality
 
-This chapter will examine `requires`, `ensures`, refinement boundaries, contract violations, and Blood's termination requirements for specialized operations.
+A type describes which values may flow through a program. A contract describes what must be true at a particular call boundary: what the caller must establish before a function runs, and what the function promises about its result. Blood checks these clauses at runtime, but it also restricts what can appear in them. That restriction—**totality**—keeps a contract check from introducing hidden effects, failures, or a computation the compiler cannot show will finish.
+
+We'll use a small slot allocator with three valid slots, `0`, `1`, and `2`. Its example combines a refined type, a function with `requires` and `ensures` clauses, deliberate contract failures, and a generic contract whose concrete implementation decides whether specialization can proceed.
+
+## A value invariant and a call contract
+
+The example package is pinned to Blood v0.0.25:
+
+```blood
+{{#include ../../examples/contracts-and-totality/package.blood}}
+```
+
+Its refined type states the invariant for every valid slot:
+
+```blood
+pub type Slot = u64 where self < 3
+```
+
+`Slot` is a `u64` whose value is always below 3. `Slot.check(n)` validates runtime input and returns `Option<Slot>`: `.Some` for `0`, `1`, or `2`, and `.None` for `3` and above. Direct construction also enforces the rule and traps if it is violated, so `.check` is the recoverable boundary for untrusted input.
+
+A contract is narrower than a type's invariant. A value can be a perfectly valid `Slot` and still fail a particular function's precondition. The transition function makes that distinction explicit:
+
+```blood
+pub fn next_slot(slot: u64) -> u64 requires slot < 2 ensures { r => r == slot + 1 } {
+    slot + 1
+}
+```
+
+`next_slot` takes and returns raw `u64` slot numbers rather than requiring `Slot` in its signature. Widening a `Slot` to its base `u64` is allowed. Slot `2` satisfies `Slot`'s `< 3` invariant, but it has no successor that would remain within the type's range. `requires slot < 2` is the caller's obligation, and `next_slot` refuses `2` at the boundary. `ensures { r => r == slot + 1 }` names the result `r` and promises its relationship to the argument. The `requires` check runs before the body; for a normal return, Blood saves the result and checks the `ensures` predicate against that saved `r`.
+
+The passing tests exercise both valid inputs and the refinement boundary:
+
+```blood
+assert next_slot(0) == 1
+assert next_slot(1) == 2
+
+assert Slot.check(0).is_some()
+assert Slot.check(2).is_some()
+assert Slot.check(3).is_none()
+```
+
+Because the function accepts and returns plain `u64`, callers cannot assume its result is a refined `Slot`; its contract describes this transition, while `Slot` owns the general value invariant. The two tools do not substitute for one another.
+
+## Seeing a contract fail
+
+Both clauses are checked when the program runs. `requires_main` parses the literal `"2"` with `std.num.parse_u64` at runtime, so the compiler cannot reject the argument statically:
+
+```blood
+pub fn requires_main() {
+    let slot = std.num.parse_u64("2") ?? 0
+    let _ = next_slot(slot)
+}
+```
+
+From the repository root, run it from the example package:
+
+```sh
+cd examples/contracts-and-totality
+blood run contractlab.requires_main
+```
+
+This output is abridged to the blame and trap lines:
+
+```text
+blood blame: caller contractlab:contractlab.requires_main (expr 6)
+blood trap: requires_violation in contractlab:contractlab.next_slot at main.blood:5
+```
+
+The process exits with status **101**. The `blood blame` line names the caller and expression; the `blood trap` line names the definition and source line whose `requires` failed. The body of `next_slot` never runs.
+
+A postcondition catches a different mistake. `skipped_slot` has no precondition, but its body violates its postcondition by returning `slot + 2`:
+
+```blood
+// Kept as a separate entry point's deliberate postcondition bug.
+pub fn skipped_slot(slot: u64) -> u64 ensures { r => r == slot + 1 } {
+    slot + 2
+}
+```
+
+`ensures_main` passes `1`, so the result is `3` rather than the promised `2`:
+
+```blood
+pub fn ensures_main() {
+    let slot = std.num.parse_u64("1") ?? 0
+    let _ = skipped_slot(slot)
+}
+```
+
+```sh
+blood run contractlab.ensures_main
+```
+
+This output is abridged to the blame and trap lines:
+
+```text
+blood blame: callee contractlab:contractlab.skipped_slot (expr 0)
+blood trap: ensures_violation in contractlab:contractlab.skipped_slot at main.blood:10
+```
+
+This exits with status **101** as well. The body's result was computed, and then the postcondition rejected it.
+
+These are traps, not declared failures. A `fails` row gives callers an error value they can propagate with `?` or handle with `catch`; a broken contract cannot be caught that way. When invalid input comes from outside the program, validate it before the call with a checked constructor such as `Slot.check` and report the invalid case through the normal failure model.
+
+### When the violation is already known
+
+Some constant violations never reach runtime. Temporarily append this test to `main.blood`:
+
+```blood
+test "literal precondition" {
+    let _ = next_slot(3)
+}
+```
+
+Run `blood check`. This diagnostic is abridged to the refusal and the source line:
+
+```text
+[check] rejected contract_violation_static: the arguments here always break a `requires` of the function called ...
+    let _ = next_slot(3)
+error: 1 definition(s) refused
+```
+
+The compiler can see that the literal argument breaks `next_slot`'s precondition, so it refuses the definition before producing a binary. Remove the temporary test before continuing. Static detection is an additional early warning for visible constants; it does not replace the runtime checks for values computed from input.
+
+## Generic contracts defer the totality proof
+
+Here is a contract on a generic equality operation:
+
+```blood
+pub fn matching_key<K: Eq>(a: K, b: K) -> u64 requires a == b ensures { r => r == 1 } {
+    1
+}
+```
+
+`matching_key` works for any type that implements `Eq`. The contract uses `==`, which dispatches to that trait's `eq` method; it isn't a built-in comparison that works on arbitrary bytes. Our total concrete key is a small derived type:
+
+```blood
+@derive(Copy, Eq)
+pub struct Key {
+    id: u64,
+}
+```
+
+The tests call `matching_key` with both `u64` and `Key`. In both cases the concrete equality operation is simple and deterministic, so the contract can be checked safely.
+
+At the generic definition itself, `blood check` only reads `Eq`'s signature. It doesn't yet know which concrete `Eq` implementation a caller will choose. A generic definition can therefore pass `blood check` even when some future specialization is unsuitable.
+
+The example makes that distinction visible with a deliberately non-total implementation:
+
+```blood
+@derive(Copy)
+pub struct StalledKey {
+    id: u64,
+}
+
+impl Eq for StalledKey {
+    fn eq(a: StalledKey, b: StalledKey) -> bool {
+        StalledKey.eq(a, b)
+    }
+}
+
+// Kept as a separate entry point's deliberate non-total specialization.
+pub fn totality_main() {
+    let _ = matching_key(StalledKey { id: 7 }, StalledKey { id: 7 })
+}
+```
+
+`StalledKey.eq` calls itself with no base case. The generic definition still passes `blood check`, and the ordinary tests still pass because none of them use `StalledKey`. The specialization is refused when we try to run the entry that selects it:
+
+```sh
+blood run contractlab.totality_main
+```
+
+This output is abridged to the refusal and its source line; it exits with status **1**:
+
+```text
+[access] rejected totality_violation: a `requires`, `ensures` or `where` rule may only call functions the compiler can show always return ...
+14 | pub fn matching_key<K: Eq>(a: K, b: K) -> u64 requires a == b ensures { r => r == 1 } {
+error: 1 definition(s) refused
+```
+
+Building `contractlab.totality_main` refuses it for the same reason. The compiler does not run `StalledKey.eq` to discover the loop; it analyzes the concrete call graph and looks for a totality certificate. It cannot produce one for a self-recursive equality method, so it refuses to check the contract with it. Likewise, `a < b` in a contract on `K: Ord` requires proofs for both concrete `cmp` and `unordered` operations.
+
+Totality applies to helper functions called from a contract as well. A contract predicate must be pure, read-only, free of declared failures and service requirements, and shown to terminate. Inline integer comparisons and arithmetic qualify; a helper qualifies when the checker can prove the same properties for its body. The compiler's totality diagnostic names common reasons the proof may fail, including recursion, mutation, closures, `assert`, `defer`, effectful or fallible calls, and library calls such as `contains`. This is a purity-and-termination restriction, not a static proof that the predicate's mathematical claim is true for every input.
+
+## Complete example and observed output
+
+Here is the complete `main.blood`, including the passing tests and the three deliberate failure entry points:
+
+```blood
+{{#include ../../examples/contracts-and-totality/main.blood}}
+```
+
+From the repository root, run the ordinary checks and the default program in the example directory:
+
+```sh
+cd examples/contracts-and-totality
+blood check
+blood lint
+blood test
+blood run
+```
+
+```text
+ok: check
+ok: 0 lint findings
+ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0
+next slot: 2
+matching keys: 1
+slot 3: rejected
+```
+
+The default `main` takes valid transitions, a total `Key` equality, and a rejected runtime slot. The three additional entry points stay out of its path: `requires_main` and `ensures_main` demonstrate runtime contract traps, while `totality_main` demonstrates a specialization refused before runtime. `scripts/check.sh` runs them on a fresh copy and pins their statuses and diagnostics.
+
+## What is and is not proved
+
+Three boundaries are worth keeping separate:
+
+| Tool | What it establishes |
+| --- | --- |
+| `type Slot = u64 where self < 3` | Every value of that type satisfies the rule; `.check` validates runtime input. |
+| `requires` / `ensures` | A particular call's precondition and its normal result's relation to the inputs. |
+| Totality analysis | Contract clauses and helpers have no unproved effects, failures, mutation, or non-terminating calls. |
+
+A definition that passes `blood check` does not thereby prove that arbitrary callers satisfy its `requires`; a runtime violation is still possible and traps. It also does not prove the postcondition holds for all future implementations—`ensures` is checked against each normal result. For generic contracts, the concrete proof is deferred until a build, run, or test selects the type arguments. Keep contract expressions small and total so they remain checkable without turning them into a second program.
+
+The checks in this chapter come from the pinned [language guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/language.md), [traps guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/traps.md), and the compiler's [contract rules](https://github.com/anomalyco/blood/blob/v0.0.25/compiler/check/contracts/requires.blood) and [totality checks](https://github.com/anomalyco/blood/blob/v0.0.25/compiler/check/cfg_passes.blood). For another pinned toolchain, inspect the corresponding live guidance:
+
+```sh
+blood guide language
+blood guide traps
+```
+
+## Exercises
+
+1. Append the `literal precondition` test from earlier and confirm the static refusal. Then replace `next_slot(3)` with a runtime-parsed value equal to `3` and explain why the static refusal disappears while the runtime trap remains.
+2. Make `StalledKey.eq` total by comparing `a.id == b.id`. Predict which commands change their result: `blood check` and `blood test` should keep passing, while only `blood run contractlab.totality_main` changes from refusal to success. Then run `blood check`, `blood test`, and `blood run contractlab.totality_main` to verify.
+3. Replace `requires slot < 2` in `next_slot` with a contract helper that builds a `Vec<u64>` of allowed slots and calls `.contains(slot)`. Which diagnostic does `blood check` produce, and how can the helper be rewritten using a total integer comparison?
+4. Add a second call to `next_slot` in `ensures_main` with a valid argument after the failing `skipped_slot` call. Does the earlier trap prevent the second call from running?

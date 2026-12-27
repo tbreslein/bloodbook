@@ -1,0 +1,12 @@
+Package {
+    name: "wasmlab"
+    version: "0.1.0"
+    entry: "wasmlab.main"
+    toolchain: "0.0.25"
+    ffi: Ffi {
+        symbols: ["host_log", "wasmlab_sum", "wasmlab_fill", "wasmlab_report"]
+        common: Link {
+            ld_flags: ["--allow-undefined", "--export-memory"]
+        }
+    }
+}

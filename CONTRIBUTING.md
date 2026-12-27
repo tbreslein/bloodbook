@@ -8,7 +8,7 @@ With Nix flakes enabled:
 nix develop
 ```
 
-If you use direnv, run `direnv allow` instead. The shell provides the pinned Blood toolchain, mdBook, and the link checker.
+If you use direnv, run `direnv allow` instead. The shell provides the pinned Blood toolchain, Node.js for the WebAssembly host example, mdBook, and the link checker.
 
 ## Checks
 

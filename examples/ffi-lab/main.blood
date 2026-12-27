@@ -1,0 +1,77 @@
+namespace ffilab
+
+extern service Native {
+    fn sum(bytes: [u8]) -> u64 = "ffilab_sum"
+    fn each(bytes: [u8], visit: fn(u8, mut Tally), mut tally: Tally) = "ffilab_each"
+    fn label_len(label: std.ffi.CStr) -> u64 = "ffilab_label_len"
+}
+
+@repr(C) @derive(Copy)
+pub struct Tally {
+    total: u64,
+    count: u64,
+}
+
+priv fn add_byte(byte: u8, mut tally: Tally) {
+    tally.total += byte.to_u64()
+    tally.count += 1
+}
+
+pub fn summarize(bytes: [u8]) -> (u64, u64) needs { Native } {
+    let tally = Tally { total: 0, count: 0 }
+    Native.each(bytes, add_byte, mut tally)
+    (Native.sum(bytes), tally.count)
+}
+
+@export("ffilab_fold")
+pub fn fold(bytes: [u8], factor: u32) -> u64 {
+    let total = 0u64
+    for i in 0..bytes.len() {
+        total += bytes[i].to_u64()
+    }
+    total * factor.to_u64()
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.SystemStdio } {
+        provide { Native } {
+            let text: Vec<u8> = b"ABC"
+            let (sum, count) = summarize(text)
+            std.sys.Stdio.write_out("sum $sum across $count bytes\n")?
+            std.sys.Stdio.write_out("label length ${Native.label_len(c"panel")}\n")?
+            std.sys.Stdio.write_out("folded ${fold(text, 3)}\n")?
+        }
+    }
+}
+
+test "length-delimited slices and callbacks cross the C ABI" {
+    provide { Native } {
+        let text: Vec<u8> = b"ABC"
+        assert Native.sum(text) == 198
+        let (total, count) = summarize(text)
+        assert total == 198
+        assert count == 3
+    }
+}
+
+test "C strings are NUL-terminated and validated" {
+    provide { Native } {
+        assert Native.label_len(c"panel") == 5
+        provide { std.mem.Arena } {
+            let label = std.ffi.CStr.from_str("runtime")?
+            assert Native.label_len(label) == 7
+            let refused: bool = try {
+                let _ = std.ffi.CStr.from_str("bad\0label")?
+                false
+            } catch {
+                std.Malformed { at } => at == 3u64,
+            }
+            assert refused
+        }
+    }
+}
+
+test "the exported calculation is ordinary Blood code" {
+    let text: Vec<u8> = b"ABC"
+    assert fold(text, 2) == 396
+}

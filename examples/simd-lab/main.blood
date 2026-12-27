@@ -1,0 +1,78 @@
+namespace simdlab
+
+pub fn count_lower_scalar(data: [u8]) -> u64 {
+    let count = 0u64
+    for byte in data {
+        if byte >= 'a' && byte <= 'z' {
+            count += 1
+        }
+    }
+    count
+}
+
+pub fn count_lower(data: [u8]) -> u64 {
+    let count = 0u64
+    let i = 0u64
+    while i < data.len() {
+        let chunk = std.simd.u8x16.load_tail(data, i, 0u8)
+        let mask = std.simd.u8x16.in_range(chunk, 'a', 'z')
+        count += mask.bitmask().popcount().to_u64()
+        i += 16
+    }
+    count
+}
+
+pub fn oob_main() {
+    let data: Vec<u8> = b"short"
+    let at = std.num.parse_u64("0") ?? 1
+    let _ = std.simd.u8x16.load(data, at)
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.SystemStdio } {
+        let sample: Vec<u8> = b"Blood SIMD checks aBcDz!"
+        std.sys.Stdio.write_out("simd ${count_lower(sample)}, scalar ${count_lower_scalar(sample)}\n")?
+    }
+}
+
+test "SIMD lowercase count matches scalar count across tail lengths" {
+    let samples: Vec<Vec<u8>> = [
+        b"",
+        b"a",
+        b"abcdefghijklmnop",
+        b"abcdefghijklmnopq",
+        b"AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz",
+        b"1234567890 !@#",
+    ]
+    for sample in samples {
+        assert count_lower(sample) == count_lower_scalar(sample)
+    }
+}
+
+test "in-range masks count only the requested lanes" {
+    let v = std.simd.u8x16.from_array([0, 65, 90, 91, 97, 122, 123, 255, 1, 2, 3, 4, 5, 6, 7, 8])
+    let mask = std.simd.u8x16.in_range(v, 65, 90)
+    assert mask.bitmask() == 0b110u32
+    let selected = std.simd.u8x16.select(mask, v, std.simd.u8x16.splat(0))
+    assert selected.to_array() == [0, 65, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+}
+
+// Kept as a separate entry point's deliberate checked lane overflow.
+pub fn overflow_main() {
+    let a = std.simd.u8x16.splat(255u8)
+    let b = std.simd.u8x16.splat(1u8)
+    let _ = a + b
+}
+
+test "wrapping vector add is modular while checked add traps" {
+    let a = std.simd.u8x16.splat(255u8)
+    let b = std.simd.u8x16.splat(1u8)
+    let zeros: [u8; 16] = [0; 16]
+    assert std.simd.u8x16.wrapping_add(a, b).to_array() == zeros
+    assert wrap_lane_add(a, b).to_array() == zeros
+}
+
+@overflow(wrap)
+priv fn wrap_lane_add(a: simd<u8, 16>, b: simd<u8, 16>) -> simd<u8, 16> {
+    a + b
+}

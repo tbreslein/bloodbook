@@ -20,6 +20,17 @@ pub struct Key {
     id: u64,
 }
 
+@derive(Copy)
+pub struct StalledKey {
+    id: u64,
+}
+
+impl Eq for StalledKey {
+    fn eq(a: StalledKey, b: StalledKey) -> bool {
+        StalledKey.eq(a, b)
+    }
+}
+
 pub fn requires_main() {
     let slot = std.num.parse_u64("2") ?? 0
     let _ = next_slot(slot)
@@ -28,6 +39,11 @@ pub fn requires_main() {
 pub fn ensures_main() {
     let slot = std.num.parse_u64("1") ?? 0
     let _ = skipped_slot(slot)
+}
+
+// Kept as a separate entry point's deliberate non-total specialization.
+pub fn totality_main() {
+    let _ = matching_key(StalledKey { id: 7 }, StalledKey { id: 7 })
 }
 
 pub fn main() fails { std.sys.IoError } {
