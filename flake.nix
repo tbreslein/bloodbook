@@ -147,6 +147,7 @@
             packages = [
               (mkBlood system pkgs)
               pkgs.git
+              pkgs.jq
               pkgs.mdbook
               pkgs.lychee
               pkgs.curl

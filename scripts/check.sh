@@ -2251,11 +2251,11 @@ assert_exact "$tmp/show.actual" "$tmp/show.expected" "blood show"
 )
 assert_exact "$tmp/cli-frozen.check" "$tmp/check.expected" "unchanged frozen check"
 assert_exact "$tmp/cli-map-json.actual" "$tmp/cli-map-format-json.actual" "JSON format aliases"
-bjq -e '.sigs | any(.name == "hello.main" and .file == "main.blood" and .kind == "fn")' \
+jq -e '.sigs | any(.name == "hello.main" and .file == "main.blood" and .kind == "fn")' \
     "$tmp/cli-map-json.actual" > /dev/null
-bjq -e '.exit_code == 0 and .ok == true and .picked == 1 and .failed == 0' \
+jq -e '.exit_code == 0 and .ok == true and .picked == 1 and .failed == 0' \
     "$tmp/cli-test-json.actual" > /dev/null
-bjq -e '(.topics | any(.id == "std")) and (.topics | any(.id == "testing"))' \
+jq -e '(.topics | any(.id == "std")) and (.topics | any(.id == "testing"))' \
     "$tmp/cli-guide-json.actual" > /dev/null
 assert_contains "$tmp/cli-callers.actual" 'hello.main' "show callers definition"
 printf 'ok: load\n' > "$tmp/cli-load.expected"
