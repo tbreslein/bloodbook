@@ -144,6 +144,10 @@
         system: pkgs:
         {
           default = pkgs.mkShell {
+            # Nix's clang wrapper adds an x86-only hardening flag that
+            # wasm32 target builds reject.
+            hardeningDisable = [ "zerocallusedregs" ];
+
             packages = [
               (mkBlood system pkgs)
               pkgs.git
