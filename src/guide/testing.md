@@ -6,12 +6,12 @@ We'll build a small scorecard with one inline test and two tests in a sibling te
 
 ## Creating the package
 
-Create a new package and pin it to Blood v0.0.25:
+Create a new package and pin it to Blood v0.0.28:
 
 ```sh
 blood new scorecard
 cd scorecard
-blood toolchain use 0.0.25
+blood toolchain use 0.0.28
 ```
 
 The manifest selects `scorecard.main` as the entry point:
@@ -223,13 +223,13 @@ blood test --list
 
 ```text
 query-v2 test scope=workspace
-scorecard.band boundaries (depth 0, Direct) native
-scorecard.dbg returns the parsed score (depth 0, Direct) native
-scorecard.valid scores propagate through the test (depth 0, Direct) native
+scorecard.band boundaries (depth 0, Direct)
+scorecard.dbg returns the parsed score (depth 0, Direct)
+scorecard.valid scores propagate through the test (depth 0, Direct)
 ok listed=3 picked=3 executed=0 passed=0 failed=0 skipped=0 refused=0
 ```
 
-The listing gives us the full names to use in focused commands. It also shows that these tests use the native engine. `listed=3` counts the printed tests, and `picked=3` says they match the current selection. `executed=0` is intentional: `--list` only discovers and selects; it doesn't run the tests.
+The listing gives us the full names to use in focused commands. `listed=3` counts the printed tests, and `picked=3` says they match the current selection. `executed=0` is intentional: `--list` only discovers and selects; it doesn't run the tests.
 
 Without `--list`, `listed=0` simply means we didn't ask for this inventory. It doesn't mean that no tests were found. The `picked`, `executed`, and result counters describe that part of the run.
 
@@ -243,7 +243,7 @@ blood test -k band --list
 
 ```text
 query-v2 test scope=workspace
-scorecard.band boundaries (depth 0, Direct) native
+scorecard.band boundaries (depth 0, Direct)
 ok listed=1 picked=1 executed=0 passed=0 failed=0 skipped=0 refused=0
 ```
 

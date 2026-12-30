@@ -6,12 +6,12 @@ We'll build a small number laboratory with deterministic calculations and tests.
 
 ## A small number laboratory
 
-Create a new package and pin it to Blood v0.0.25:
+Create a new package and pin it to Blood v0.0.28:
 
 ```sh
 blood new numberlab
 cd numberlab
-blood toolchain use 0.0.25
+blood toolchain use 0.0.28
 ```
 
 The manifest names the `numberlab.main` entry point:
@@ -212,7 +212,7 @@ Each path then does one of two things:
 - `break steps` exits the loop and makes `steps` the loop's value.
 - `continue(...)` starts the next iteration with new values for all of the state variables, in their declared order.
 
-For example, starting at 6 takes the even branch, so the next state has `n == 3` and `steps == 1`. Starting at 3 takes the odd branch and continues with 10 and 1. The next iteration halves 10 to 5. Every path through the loop body must end in either a `continue(...)` with the complete next state or a `break` that leaves the loop.
+For example, starting at 6 takes the even branch, so the next state has `n == 3` and `steps == 1`. Starting at 3 takes the odd branch and continues with 10 and 1. The next iteration halves 10 to 5. Every path through the loop body must either continue with a `continue(...)` carrying the complete next state or leave the loop with `break`, `return`, `fail`, or a non-unit tail value.
 
 The whole `loop` is the function's tail expression. Therefore, the value supplied by `break steps` becomes the value returned by `collatz_steps`. This is different from merely updating a local and reading it after the loop: the loop itself produces the result.
 

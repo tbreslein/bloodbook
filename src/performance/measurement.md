@@ -6,7 +6,7 @@ The shared `perflab` package for the next three chapters sums a comma-separated 
 
 ## Define the workload and its answer
 
-The example package is pinned to Blood v0.0.25:
+The example package is pinned to Blood v0.0.28:
 
 ```blood
 {{#include ../../examples/perf-lab/package.blood}}
@@ -198,7 +198,7 @@ The complete `main.blood` includes both parsers, the correctness, allocation, an
 
 ## Sources and exercises
 
-The measurement tools and rules come from `blood guide perf` and the pinned [`std.perf` source](https://github.com/anomalyco/blood/blob/v0.0.25/std/perf.blood) and [tests](https://github.com/anomalyco/blood/blob/v0.0.25/std/perf_tests.blood). For the live command set on another toolchain:
+The measurement tools and rules come from `blood guide perf` and the pinned [`std.perf` source](https://github.com/anomalyco/blood/blob/v0.0.28/std/perf.blood) and [tests](https://github.com/anomalyco/blood/blob/v0.0.28/std/perf_tests.blood). For the live command set on another toolchain:
 
 ```sh
 blood guide perf

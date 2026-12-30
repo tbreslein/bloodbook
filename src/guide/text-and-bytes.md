@@ -6,12 +6,12 @@ In this chapter, we'll build a small label press around that distinction. We'll 
 
 ## Creating the package
 
-Create a new package and pin it to Blood v0.0.25:
+Create a new package and pin it to Blood v0.0.28:
 
 ```sh
 blood new labelpress
 cd labelpress
-blood toolchain use 0.0.25
+blood toolchain use 0.0.28
 ```
 
 The manifest selects `labelpress.main` as the entry point:
@@ -280,7 +280,7 @@ assert moved_text == "TAG: Café!"
 
 `to_str` copies, so `label_text` remains `"TAG: Café"` after the buffer gains `!`. The buffer was still available for that append. In contrast, `into_str(move label)` consumes `label`. We can use `moved_text` afterward, but not `label`; choose this form when we're finished with the buffer and want to transfer its storage rather than duplicate it.
 
-Consumption also matters on an error path. In v0.0.25, `into_str` consumes and releases the incoming buffer if validation fails. If we need to inspect or retry with that buffer after an error, use `validate_utf8` or copying `to_str` instead.
+Consumption also matters on an error path. In v0.0.28, `into_str` consumes and releases the incoming buffer if validation fails. If we need to inspect or retry with that buffer after an error, use `validate_utf8` or copying `to_str` instead.
 
 That's all the ownership machinery we need for this chapter: borrow to read, copy when both values must remain independent, and move when the old owner is no longer needed.
 
@@ -347,7 +347,7 @@ Run `blood test`. This output is abridged to the failed comparison and summary:
 listed=0 picked=4 executed=4 passed=3 failed=1 skipped=0 refused=0
 ```
 
-For `[67, 97, 102, 195, 40]`, v0.0.25 reports offset 4, the invalid continuation byte. A sequence that ends too soon instead reports the input length. Restore 4 and run the tests again. Checking exact offsets in a small example is more reliable than inferring them from the lead byte's position.
+For `[67, 97, 102, 195, 40]`, v0.0.28 reports offset 4, the invalid continuation byte. A sequence that ends too soon instead reports the input length. Restore 4 and run the tests again. Checking exact offsets in a small example is more reliable than inferring them from the lead byte's position.
 
 ## Exercises
 

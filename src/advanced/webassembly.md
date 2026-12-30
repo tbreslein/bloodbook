@@ -12,7 +12,7 @@ The package declares the imported host function, the exported Blood functions, a
 {{#include ../../examples/wasm-lab/package.blood}}
 ```
 
-`host_log` is the only import. The four `wasmlab_*` names are exports. `--allow-undefined` lets the linker leave `host_log` as a module import for the host to supply, and `--export-memory` exports the module's linear memory under the name `memory`. Both flags belong in `common: Link { ld_flags: [...] }` in v0.0.25; there is no separate WebAssembly field in `Ffi`. That means this example is intentionally a freestanding-Wasm package, not a dual native/Wasm package: a native build would pass those linker flags to the native linker. Keep Wasm-only link configuration out of packages that also need native builds.
+`host_log` is the only import. The four `wasmlab_*` names are exports. `--allow-undefined` lets the linker leave `host_log` as a module import for the host to supply, and `--export-memory` exports the module's linear memory under the name `memory`. Both flags belong in `common: Link { ld_flags: [...] }` in v0.0.28; there is no separate WebAssembly field in `Ffi`. That means this example is intentionally a freestanding-Wasm package, not a dual native/Wasm package: a native build would pass those linker flags to the native linker. Keep Wasm-only link configuration out of packages that also need native builds.
 
 The Blood side declares the import with `extern service` and exports four non-generic functions:
 
@@ -71,7 +71,7 @@ On the checked host this reports:
 ok: built wasmlab -> wasmlab.wasm
 ```
 
-`BLOOD_CPU=generic` omits optional CPU baseline features, including WebAssembly SIMD128, so the artifact does not require optional vector support. It is a compatibility choice, not a performance claim. Without it, v0.0.25 enables SIMD128 by default.
+`BLOOD_CPU=generic` omits optional CPU baseline features, including WebAssembly SIMD128, so the artifact does not require optional vector support. It is a compatibility choice, not a performance claim. Without it, v0.0.28 enables SIMD128 by default.
 
 The generated module exports the Blood functions and the runtime helpers needed by a host:
 
@@ -119,7 +119,7 @@ grow 1 1
 divide 3 1
 ```
 
-The last two lines show two Wasm-specific boundaries. First, growing memory replaces the backing buffer, so the old `Uint8Array` view has length `0` (`grow 1 1`: memory grew, old view detached). Second, a trap in a freestanding Wasm export is visible to JavaScript as a `WebAssembly.RuntimeError` with message `unreachable`, not as the native sentinel-plus-trap-record convention (`divide 3 1`: valid quotient `3`, trap caught). The host must create new views after growth and catch runtime errors where a trapping call is possible.
+The last two lines show two Wasm-specific boundaries. First, growing memory replaces the backing buffer, so the old `Uint8Array` view has length `0` (`grow 1 1`: memory grew, old view detached). Second, a trap in a freestanding Wasm export is visible to JavaScript as a `WebAssembly.RuntimeError` with message `unreachable`, not as the native sentinel-plus-trap-record convention (`divide 3 1`: valid quotient `3`, trap caught). The host must create new views after growth and catch runtime errors where a trapping call is possible. The pinned `blood guide ffi` documents that in v0.0.28 a trap also retires that instance: re-entering its exported functions or allocation helpers fails, so discard it and instantiate a fresh module if you need to continue. This example traps on its final call, so it never re-enters the retired instance.
 
 `blood_alloc(size_bytes, alignment)` takes a byte size and an alignment and returns a pointer; it returns zero when allocation fails, and the example's `alloc` helper checks that and throws. `blood_free(pointer, size_bytes)` takes the pointer and the same byte length used for the allocation. `__wasm_call_ctors` must run before the first call when it is exported; the exported allocation helpers and the exported Blood functions are otherwise ordinary module exports.
 
@@ -144,10 +144,10 @@ The two WebAssembly targets answer different questions:
 | Target | Shape and available host services |
 | --- | --- |
 | Native default | Native executable or library; the full services provided by the selected native layers and package capabilities. |
-| `wasm32-wasip1` | A WASI executable rooted at `main`. In v0.0.25 the available system service is `std.sys.Stdio`, not the full `std.sys.Host` surface. |
+| `wasm32-wasip1` | A WASI executable rooted at `main`. In v0.0.28 the available system service is `std.sys.Stdio`, not the full `std.sys.Host` surface. |
 | `wasm32-unknown-unknown` | A freestanding module with no standard I/O path; imports are exactly the `extern service` symbols the package declares and the host supplies. |
 
-The pinned concurrency guide documents that WebAssembly builds are single-threaded in v0.0.25: `Tasks.width()` is `1` and `PoolTasks` runs work inline rather than creating OS threads. The `.Scheduler` capability still expresses that a package uses the task API; it does not promise parallel workers on this target. WASI programs can use `std.sys.Stdio`; a freestanding module like `wasmlab` must receive every external effect through an explicit import. Neither target grants filesystem, environment, or network access unless the host supplies a service or import for it.
+The pinned concurrency guide documents that WebAssembly builds are single-threaded in v0.0.28: `Tasks.width()` is `1` and `PoolTasks` runs work inline rather than creating OS threads. The `.Scheduler` capability still expresses that a package uses the task API; it does not promise parallel workers on this target. WASI programs can use `std.sys.Stdio`; a freestanding module like `wasmlab` must receive every external effect through an explicit import. Neither target grants filesystem, environment, or network access unless the host supplies a service or import for it.
 
 WebAssembly linking needs `wasm-ld` and Clang with the WebAssembly backend. The book's development shell provides `wasm-ld` and Node.js for the host example; on another machine install a matching LLVM/LLD toolchain and Node.js, or set `BLOOD_WASM_LD`/`BLOOD_CC` as described in the pinned target guide. The `BLOOD_CPU=generic` flag and the exported memory layout here describe the checked artifacts, not a stable ABI across Blood versions.
 
@@ -159,7 +159,7 @@ Putting the source files together, the Blood package is `package.blood` plus thi
 {{#include ../../examples/wasm-lab/main.blood}}
 ```
 
-The JavaScript host is the `host.mjs` file shown above. The book's check script runs `blood check`, `blood lint`, the freestanding WebAssembly build, and the Node host, pinning the host's import/export checks and five output lines. It does not run a native build for this package because the `common` link flags are WebAssembly-only. For the complete WebAssembly and FFI rules, inspect the pinned [FFI, C ABI and WebAssembly guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/ffi.md), [build target table](https://github.com/anomalyco/blood/blob/v0.0.25/docs/targets.md), [CPU defaults](https://github.com/anomalyco/blood/blob/v0.0.25/docs/blood-defaults.md#cpu), and [concurrency guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/concurrency.md), or run:
+The JavaScript host is the `host.mjs` file shown above. The book's check script runs `blood check`, `blood lint`, the freestanding WebAssembly build, and the Node host, pinning the host's import/export checks and five output lines. It does not run a native build for this package because the `common` link flags are WebAssembly-only. For the complete WebAssembly and FFI rules, inspect the pinned [FFI, C ABI and WebAssembly guide](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/ffi.md), [build target table](https://github.com/anomalyco/blood/blob/v0.0.28/docs/targets.md), [CPU defaults](https://github.com/anomalyco/blood/blob/v0.0.28/docs/blood-defaults.md#cpu), and [concurrency guide](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/concurrency.md), or run:
 
 ```sh
 blood guide ffi

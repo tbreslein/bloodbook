@@ -139,21 +139,21 @@ From the example directory:
 blood profile simdlab.count_lower --prove
 ```
 
-On the checked host, this output is abridged to the loop lines and summary; it reported one proved increment and one checked addition:
+On the checked host, this output is abridged to the loop lines and summary; it reported both loop additions proved:
 
 ```text
-[LOOP] CHECKED  int_add  main.blood:19:9
+[LOOP] PROVED  int_add  main.blood:19:9
 [LOOP] PROVED  int_add  main.blood:20:9
-1 proved, 1 checked (50.0% loop-proved)
+2 proved, 0 checked (100.0% loop-proved)
 ```
 
-The checker could prove the `i += 16` increment in this loop shape, while the `count += ...` addition remained a checked operation. That distinction matters when reading diagnostics: "vectorized" does not mean "unchecked". It also does not mean every check disappeared.
+The checker could prove both the `count += ...` addition and the `i += 16` increment in this loop shape, so this version emits no separate overflow branch for either addition. That is proof for these obligations, not a guarantee that checks disappeared everywhere: bounds, overflow, and other checks remain wherever the compiler cannot prove the obligation. "Vectorized" still does not mean "unchecked".
 
 ```sh
 blood profile simdlab.count_lower --fn count_lower --asm
 ```
 
-On the checked macOS arm64 host, this showed NEON instructions such as `cmhs.16b`, `cnt.8b`, and `addv.8b`, alongside a branch guarding the checked addition. The exact instructions and branch placement are target- and version-dependent; other targets may use different vector widths or scalar code. The source semantics remain the same. For a portable baseline, keep the vector width supported by your target profile and compare actual generated code with `--asm` rather than assuming one instruction sequence.
+On the checked macOS arm64 host, this showed NEON instructions such as `cmhs.16b`, `cnt.8b`, and `addv.8b` without a separate overflow branch around those two additions; the function still contains loop-bound and tail-handling branches. The exact instructions and branch placement are target- and version-dependent; other targets or loop shapes may use different vector widths, scalar code, or retained checks. The source semantics remain the same. For a portable baseline, keep the vector width supported by your target profile and compare actual generated code with `--asm` rather than assuming one instruction sequence.
 
 For exact signatures and the full set of vector companions, inspect the pinned library rather than memorizing an inventory:
 
@@ -201,7 +201,7 @@ The checks have a cost and a purpose. The language does not expose an `unsafe` b
 - Keep runtime lane indices below the vector width; `lane` traps on out-of-range indices instead of reading neighboring storage.
 - Measure before optimizing. The [Performance](../performance/measurement.md) chapters take up workloads, profiles, and comparisons; a longer vector or one more instruction is not automatically a win.
 
-The SIMD rules and API here come from the pinned [`std.simd` source](https://github.com/anomalyco/blood/blob/v0.0.25/std/simd.blood), its [differential and boundary tests](https://github.com/anomalyco/blood/blob/v0.0.25/std/simd_tests.blood), and the [LLVM SIMD codegen tests](https://github.com/anomalyco/blood/blob/v0.0.25/compiler/llvm/llvm_simd_tests.blood). The live commands remain the quickest check for a pinned toolchain:
+The SIMD rules and API here come from the pinned [`std.simd` source](https://github.com/anomalyco/blood/blob/v0.0.28/std/simd.blood), its [differential and boundary tests](https://github.com/anomalyco/blood/blob/v0.0.28/std/simd_tests.blood), and the [LLVM SIMD codegen tests](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/llvm/llvm_simd_tests.blood). The live commands remain the quickest check for a pinned toolchain:
 
 ```sh
 blood guide perf

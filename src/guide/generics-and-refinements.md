@@ -6,12 +6,12 @@ We'll build a small quality desk for percentage readings. It will compare two re
 
 ## Creating the package
 
-Create a package named `qualitydesk` and pin it to Blood v0.0.25:
+Create a package named `qualitydesk` and pin it to Blood v0.0.28:
 
 ```sh
 blood new qualitydesk
 cd qualitydesk
-blood toolchain use 0.0.25
+blood toolchain use 0.0.28
 ```
 
 The manifest selects `qualitydesk.main` as the entry point:
@@ -219,7 +219,7 @@ Returning `value` as `u64` widens it to its base type. Going in the other direct
 
 ### Implement equality and ordering for `Percent`
 
-Our generic `larger` still has an `Ord` bound, and `Acceptable` uses `>=`. A refined type doesn't automatically inherit the base type's trait implementations. In v0.0.25, `@derive` also isn't supported directly on a refined `type`, so we'll write the two implementations we need.
+Our generic `larger` still has an `Ord` bound, and `Acceptable` uses `>=`. A refined type doesn't automatically inherit the base type's trait implementations. In v0.0.28, `@derive` also isn't supported directly on a refined `type`, so we'll write the two implementations we need.
 
 Equality delegates to the underlying integers:
 
@@ -300,7 +300,7 @@ This is different from writing only `raw <= 100`. That expression produces a `bo
 
 ### Invalid literals fail before runtime
 
-For a simple range rule like ours, v0.0.25 can also reject an invalid literal while checking the program. With `Percent` and `Percent.to_u64` defined above, temporarily add this complete test at the end of `main.blood`. It doesn't depend on `main` or any other test:
+For a simple range rule like ours, v0.0.28 can also reject an invalid literal while checking the program. With `Percent` and `Percent.to_u64` defined above, temporarily add this complete test at the end of `main.blood`. It doesn't depend on `main` or any other test:
 
 ```blood
 test "invalid literal" {

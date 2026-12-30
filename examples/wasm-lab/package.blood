@@ -2,7 +2,7 @@ Package {
     name: "wasmlab"
     version: "0.1.0"
     entry: "wasmlab.main"
-    toolchain: "0.0.25"
+    toolchain: "0.0.28"
     ffi: Ffi {
         symbols: ["host_log", "wasmlab_sum", "wasmlab_fill", "wasmlab_report", "wasmlab_divide"]
         common: Link {

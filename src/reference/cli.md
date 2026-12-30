@@ -1,6 +1,6 @@
 # Command-Line Tools
 
-The `blood` command is the entry point for Blood v0.0.25 projects. It creates and binds packages, checks and tests code, builds programs, inspects definitions, and manages dependencies and toolchains. This chapter organizes those commands by task; it doesn't reproduce every option or the tutorials in the Guide.
+The `blood` command is the entry point for Blood v0.0.28 projects. It creates and binds packages, checks and tests code, builds programs, inspects definitions, and manages dependencies and toolchains. This chapter organizes those commands by task; it doesn't reproduce every option or the tutorials in the Guide.
 
 Start with the installed help when you need the exact flags for your toolchain:
 
@@ -30,7 +30,7 @@ blood profile -h
 ```sh
 blood new hello
 cd hello
-blood toolchain use 0.0.25
+blood toolchain use 0.0.28
 blood load .
 ```
 
@@ -54,7 +54,7 @@ Blood records project bindings, derived information, and test verdicts in a stor
 | --- | --- |
 | `--db DIR` | Use an explicit store instead of the default project store. Pass the same location to later commands that should share its state. |
 | `--store-branch NAME` | Name the branch of the selected store. Keep the `--db` and branch pairing consistent; a store refuses an attempt to open it as another branch. |
-| `--frozen` | Skip disk synchronization and query the accepted snapshot. In v0.0.25, a frozen test runs against that snapshot even when the checkout differs; run a non-frozen command to synchronize disk edits first. |
+| `--frozen` | Skip disk synchronization and query the accepted snapshot. In v0.0.28, a frozen test runs against that snapshot even when the checkout differs; run a non-frozen command to synchronize disk edits first. |
 
 For example, these commands use a separate store and branch for explicit project checks:
 
@@ -64,7 +64,7 @@ blood --db .blood/review-store --store-branch review check
 blood --db .blood/review-store --store-branch review map --sig
 ```
 
-In v0.0.25, an explicit `blood test --store-branch ...` is refused with:
+In v0.0.28, an explicit `blood test --store-branch ...` is refused with:
 
 ```text
 test: --store-branch cannot be used with `test` because it tests a captured checkout on the default `main` store branch
@@ -114,13 +114,13 @@ An unchanged cached test can report `executed=0` and `cached=1`; caching doesn't
 | `blood run FILE.blood [-- ARGS...]` | Build and run a source file as a script. |
 | `blood run --release` | Run a release build. |
 
-At a workspace root, name an entry such as `blood run shelfdesk.main` when there is no root package default. A bare `blood run` doesn't choose a workspace member automatically in v0.0.25. See [Packages and Application Structure](../guide/packages.md) for workspace selection and [UI and Platform Targets](../guide/ui-and-targets.md) for checked native and WebAssembly builds.
+At a workspace root, name an entry such as `blood run shelfdesk.main` when there is no root package default. A bare `blood run` doesn't choose a workspace member automatically in v0.0.28. See [Packages and Application Structure](../guide/packages.md) for workspace selection and [UI and Platform Targets](../guide/ui-and-targets.md) for checked native and WebAssembly builds.
 
 Running a program is an observation step, not a substitute for tests or finish gates. In particular, a passing test suite can leave an unreached `main` unchecked.
 
 ### Program and command exit statuses
 
-| Situation in v0.0.25 | Status |
+| Situation in v0.0.28 | Status |
 | --- | --- |
 | Successful command or normally returning unit `main` | 0 |
 | `main` returns a `u8` | That returned value |
@@ -159,6 +159,7 @@ Run `add` and `remove` from the member whose manifest should change, or use the 
 
 | Task | Command |
 | --- | --- |
+| Search the offline first-party package catalog | `blood pkg search [QUERY...]` |
 | Add an ordinary or test-only dependency | `blood pkg add SOURCE [--test]` |
 | Remove a dependency, optionally previewing | `blood pkg remove NAME [--test] [--dry-run]` |
 | Re-resolve dependencies and update the lock | `blood pkg update [NAME] [--dry-run] [--offline]` |
@@ -179,6 +180,7 @@ Run `add` and `remove` from the member whose manifest should change, or use the 
 | Install a compiler | `blood toolchain install X.Y.Z` |
 | Write the project pin or select the machine default | `blood toolchain use X.Y.Z` or `blood toolchain default X.Y.Z` |
 | Check for or install a managed CLI release update | `blood update [--check] [--offline]` |
+| Preview or apply bundled release migrations | `blood rewrite --to X.Y.Z [--from X.Y.Z] [--apply]` |
 | Preview or perform cache pruning | `blood cache prune [--max-gb N] [--dry-run]` |
 
 After changing a project's toolchain pin, run `blood pkg update` to re-resolve official Blood dependencies; `blood update` doesn't do that job. See [Packages and Application Structure](../guide/packages.md) for automatic downloads, environment overrides, and dependency-version interactions. Cache pruning is maintenance, not a correctness gate.
@@ -203,10 +205,8 @@ Use `blood guide` for the minimal project and core language rules, `guide list` 
 | Command | Use |
 | --- | --- |
 | `blood lsp` | Start the Blood language-server process for an editor to launch and manage. |
-| `blood daemon start`, `status`, `stop` | Manage the resident Blood daemon. |
-| `blood daemon serve --stdio` | Serve a daemon connection over standard input/output. |
 
-Editor setup is editor-specific: configure the editor to run `blood lsp` for Blood files and keep its working directory at the package or workspace root. Use `blood daemon status` before starting or stopping a resident instance. Neither editor diagnostics nor a resident daemon replaces explicit `check`, `lint`, `test`, and `build` gates in automation.
+Editor setup is editor-specific: configure the editor to run `blood lsp` for Blood files and keep its working directory at the package or workspace root. The former resident `blood daemon` command is retired; run `blood check` and `blood build` directly, since one-shot runs reuse the store. Neither editor diagnostics nor an editor server replaces explicit `check`, `lint`, `test`, and `build` gates in automation.
 
 ## Output formats and automation
 
@@ -218,7 +218,7 @@ blood map --sig --format=json
 blood guide list --json
 ```
 
-Support is verb-specific. For example, v0.0.25 help for `run` and `lsp` offers only `tty` and `compact`, so don't expect program output from `blood run` to become a JSON envelope. Use explicit formats in scripts rather than depending on terminal detection, and parse JSON instead of scraping human-readable diagnostics. JSON fields and expansion text can change with the pre-alpha toolchain; validate consumers against the pinned version.
+Support is verb-specific. For example, v0.0.28 help for `run` and `lsp` offers only `tty` and `compact`, so don't expect program output from `blood run` to become a JSON envelope. Use explicit formats in scripts rather than depending on terminal detection, and parse JSON instead of scraping human-readable diagnostics. JSON fields and expansion text can change with the pre-alpha toolchain; validate consumers against the pinned version.
 
 For the exact global options accepted by a command, run `blood VERB -h`. The global lists include `--self-profile`, `--self-profile-json`, and `--self-profile-trace FILE` for investigating the CLI's own work.
 

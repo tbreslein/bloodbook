@@ -82,7 +82,7 @@ Questions use predicate forms such as `contains(x)`, `has_body()`, `is_open()`, 
 | `Context` | Request-scoped information, not a hiding place for ambient services |
 | `Error` | A typed recoverable failure |
 
-Spell out `Options`, `Config`, and `Context` in new public names rather than `Opts`, `Cfg`, or `Ctx`. Capabilities that a function needs should remain visible in `needs`, not become undocumented fields in a context object.
+Spell out `Options`, `Config`, and `Context` in new names rather than `Opts`, `Cfg`, or `Ctx`, and prefer `Control` and `Error` over `Ctrl` and `Err` suffixes. Capabilities that a function needs should remain visible in `needs`, not become undocumented fields in a context object. The `banned_knob_name` lexicon rule checks these suffixes on public and private type, service, and trait declarations.
 
 Use `Owner.Companion` when a helper belongs to one type: `Record.Kind` and `Client.Request` are clearer than unrelated top-level names. An error owned by one type can likewise be `Owner.Error`. Package-level errors stay bare within their path—`sql.Error`, not `SqlErr` or `SQLError`. When several error types share field variants, use a field such as `kind: Error.Kind`.
 
@@ -109,7 +109,7 @@ Keep the two uses of “into” distinct:
 
 In `std.json.encode_pretty_into`, the final `mut out` parameter is the caller-supplied destination; the live inspection below exposes that contract directly.
 
-## Let the lexicon lint check public names
+## Let the lexicon lint check declaration names
 
 The checked companion enables vocabulary checks in `blood-lint.json`:
 
@@ -124,10 +124,10 @@ Changing `RequestOptions` to the abbreviated name below produces a real finding:
 + pub struct RequestOpts {
 ```
 
-The exact Blood v0.0.25 output is:
+The exact Blood v0.0.28 output is:
 
 ```text
-main.blood:3:1: advice lint[banned_knob_name] (namingguide.RequestOpts): public struct `namingguide.RequestOpts` ends with `Opts`; spell out `Options` in public APIs | fix: rename `namingguide.RequestOpts` to end with `Options` instead of `Opts`
+main.blood:3:1: advice lint[banned_knob_name] (namingguide.RequestOpts): public struct `namingguide.RequestOpts` ends with `Opts`; spell out `Options` | fix: rename `namingguide.RequestOpts` to end with `Options` instead of `Opts`
 ```
 
 The checked source uses `RequestOptions`, so its ordinary lint run is clean. The lint can enforce parts of the vocabulary; ownership, order, and lifecycle promises still need signatures, documentation, and tests.

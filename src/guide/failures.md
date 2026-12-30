@@ -6,12 +6,12 @@ In this chapter, we'll build a small ferry desk around those cases. We'll declar
 
 ## Creating the package
 
-Create a new package and pin it to Blood v0.0.25:
+Create a new package and pin it to Blood v0.0.28:
 
 ```sh
 blood new ferrydesk
 cd ferrydesk
-blood toolchain use 0.0.25
+blood toolchain use 0.0.28
 ```
 
 The manifest selects `ferrydesk.main` as the entry point:
@@ -198,7 +198,7 @@ assert attempt_load(650) == .Err { error: Overloaded { kilograms: 650 } }
 
 A `Result` is useful when the outcome itself is the data we want to manipulate. For an ordinary operation whose caller should immediately propagate or handle its failure, a `fails` clause is more direct. The standard `Result` API also has methods such as `is_ok`, `is_err`, `ok`, and `err`; you can inspect their current signatures with `blood map --sig std/result.blood` rather than memorizing a list here.
 
-In v0.0.25, this direct `try` conversion handles one error type. Our `booking_note` below narrows `plan_booking`'s two error types down to one before we use `try` to inspect its result.
+In v0.0.28, this direct `try` conversion handles one error type. Our `booking_note` below narrows `plan_booking`'s two error types down to one before we use `try` to inspect its result.
 
 ## Recover selectively with `try` and `catch`
 
@@ -226,7 +226,7 @@ Each catch arm matches an error pattern and produces the function's string resul
 - `BookingError.NoPassengers` matches the unit variant.
 - `BookingError.TooManyPassengers { count }` matches another variant and extracts its count.
 
-Catch arms for enum variants must name their error type in v0.0.25. Writing `.NoPassengers` here is not equivalent to the leading-dot patterns in an ordinary `match`; Blood rejects that catch pattern and suggests the qualified `BookingError.NoPassengers` form.
+Catch arms for enum variants must name their error type in v0.0.28. Writing `.NoPassengers` here is not equivalent to the leading-dot patterns in an ordinary `match`; Blood rejects that catch pattern and suggests the qualified `BookingError.NoPassengers` form.
 
 The final `_ => ?` repropagates every failure not handled above. In this function, only `BookingError.UnknownDeck` remains. That explains the signature: `booking_note` still declares `BookingError`, but it no longer declares `Overloaded`, because the first arm handles every overload.
 

@@ -6,7 +6,7 @@ We'll use a small slot allocator with three valid slots, `0`, `1`, and `2`. Its 
 
 ## A value invariant and a call contract
 
-The example package is pinned to Blood v0.0.25:
+The example package is pinned to Blood v0.0.28:
 
 ```blood
 {{#include ../../examples/contracts-and-totality/package.blood}}
@@ -288,7 +288,7 @@ Three boundaries are worth keeping separate:
 
 A definition that passes `blood check` does not thereby prove that arbitrary callers satisfy its `requires`; a runtime violation is still possible and traps. It also does not prove the postcondition holds for all future implementations—`ensures` is checked against each normal result. For generic contracts, the concrete proof is deferred until a build, run, or test selects the type arguments. Static contract rejection is a useful early path for visible constants such as `next_slot(3)`, not a general theorem prover. Keep contract expressions small and total so they remain checkable without turning them into a second program.
 
-The checks in this chapter come from the pinned [language guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/language.md), [traps guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/traps.md), and the compiler's [contract rules](https://github.com/anomalyco/blood/blob/v0.0.25/compiler/check/contracts/requires.blood), [contract tests](https://github.com/anomalyco/blood/blob/v0.0.25/compiler/check/requires_tests.blood), [totality checks](https://github.com/anomalyco/blood/blob/v0.0.25/compiler/check/cfg_passes.blood), and [totality tests](https://github.com/anomalyco/blood/blob/v0.0.25/compiler/check/cfg_passes_tests.blood). For another pinned toolchain, inspect the corresponding live guidance:
+The checks in this chapter come from the pinned [language guide](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/language.md), [traps guide](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/traps.md), and the compiler's [contract rules](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/check/contracts/requires.blood), [contract tests](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/check/requires_tests.blood), [totality checks](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/check/cfg_passes.blood), and [totality tests](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/check/cfg_passes_tests.blood). For another pinned toolchain, inspect the corresponding live guidance:
 
 ```sh
 blood guide language

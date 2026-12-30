@@ -2,7 +2,7 @@
 
 The previous chapter established the workload, its answer, and deterministic allocation counts for `perflab`. Timing and profiling answer different questions than those counters. `blood bench` compares repeated runs of named benchmark functions and reports time statistics and checksummed results. `blood profile` investigates one executable entry point: sampled time, allocation sites, static checks, callers, or generated machine code.
 
-We'll use the same `perflab` package—`sum_split` versus `sum_streaming` on the 16-number sample—and inspect it with both tools. The numbers below were observed on one checked macOS arm64 host with Blood v0.0.25. They illustrate the commands and the kind of evidence they produce; rerun them on your machine rather than copying them as universal results.
+We'll use the same `perflab` package—`sum_split` versus `sum_streaming` on the 16-number sample—and inspect it with both tools. The numbers below were observed on one checked macOS arm64 host with Blood v0.0.28. They illustrate the commands and the kind of evidence they produce; rerun them on your machine rather than copying them as universal results.
 
 ## Write benchmarks as public functions
 
@@ -40,12 +40,12 @@ On the checked host, one run printed:
 ```text
 name                         median ns/iter  p95 ns/iter  peak RSS
 ------------------------------------------------------------------
-perflab.bench_sum_split               155.5        156.1   1.6 MiB
-perflab.bench_sum_streaming           37.69        37.88   1.4 MiB
+perflab.bench_sum_split               152.3        154.1   1.5 MiB
+perflab.bench_sum_streaming           37.68        38.73   1.4 MiB
 bench: 2 benchmarks (-O3)
 ```
 
-The table separates the central estimate from the tail (`p95`) and reports peak RSS. It is not a promise that `sum_streaming` is always about 4.1 times faster; it is one measured comparison of these functions on the sample with this compiler, target, and machine. The allocation counts from the previous chapter explain *why* the split implementation does more work: it allocates 592 bytes in two allocations per call, while `sum_streaming` allocates none. That explanation and the timing observation reinforce each other, but neither replaces the other.
+The table separates the central estimate from the tail (`p95`) and reports peak RSS. It is not a promise that `sum_streaming` is always about 4.0 times faster; it is one measured comparison of these functions on the sample with this compiler, target, and machine. The allocation counts from the previous chapter explain *why* the split implementation does more work: it allocates 592 bytes in two allocations per call, while `sum_streaming` allocates none. That explanation and the timing observation reinforce each other, but neither replaces the other.
 
 `blood bench` can emit JSON and save a named baseline:
 
@@ -55,7 +55,7 @@ blood bench --samples 3 --save perf-base
 blood bench --samples 3 --compare perf-base
 ```
 
-On the checked host, `--save perf-base` ended with `saved baseline: .blood/bench/perf-base.jsonl`; saved benchmarks live under `.blood/bench/`. `--compare REF` checks the benchmark checksums and reports changes. The pinned performance guide documents that a comparison exits with status 2 when measured instructions, allocations, or copies rise, so a faster-looking result that silently changed the returned value does not pass as an improvement. Use the same machine, compiler flags, workload, and benchmark shape for both sides; differing sample counts or unrelated machine load can make a comparison inconclusive rather than a regression.
+On the checked host, `--save perf-base` reported a `saved baseline:` path ending in `<project>/.blood/bench/perf-base.jsonl`; saved benchmarks live under `.blood/bench/`. `--compare REF` checks the benchmark checksums and reports changes. The pinned performance guide documents that a comparison exits with status 2 when measured instructions, allocations, or copies rise, so a faster-looking result that silently changed the returned value does not pass as an improvement. Use the same machine, compiler flags, workload, and benchmark shape for both sides; differing sample counts or unrelated machine load can make a comparison inconclusive rather than a regression.
 
 ## Investigate one executable entry point
 
@@ -122,7 +122,7 @@ blood profile -h
 blood guide perf
 ```
 
-The measurement primitives and benchmark harness are implemented in the pinned [`std.perf` source](https://github.com/anomalyco/blood/blob/v0.0.25/std/perf.blood) and exercised by its [tests](https://github.com/anomalyco/blood/blob/v0.0.25/std/perf_tests.blood).
+The measurement primitives and benchmark harness are implemented in the pinned [`std.perf` source](https://github.com/anomalyco/blood/blob/v0.0.28/std/perf.blood) and exercised by its [tests](https://github.com/anomalyco/blood/blob/v0.0.28/std/perf_tests.blood).
 
 ## Exercises
 

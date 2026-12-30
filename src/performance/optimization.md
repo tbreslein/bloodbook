@@ -44,13 +44,13 @@ ALLOC: allocs 2  bytes 592B (296.0 B/alloc)  buf-copies 0  runtime-sites=2  stat
   200B  1x  elem=24B  std.split_single_byte (std/text/split.blood:71)  <- std.text.split
 ```
 
-The benchmark on the checked macOS arm64 host with Blood v0.0.25 and the default release build was:
+The benchmark on the checked macOS arm64 host with Blood v0.0.28 and the default release build was:
 
 ```text
 name                         median ns/iter  p95 ns/iter  peak RSS
 ------------------------------------------------------------------
-perflab.bench_sum_split               155.5        156.1   1.6 MiB
-perflab.bench_sum_streaming           37.69        37.88   1.4 MiB
+perflab.bench_sum_split               152.3        154.1   1.5 MiB
+perflab.bench_sum_streaming           37.68        38.73   1.4 MiB
 bench: 2 benchmarks (-O3)
 ```
 
@@ -112,10 +112,10 @@ The tests still pass with the same expected sum `1360`. Comparing the two record
 
 | Implementation | Heap allocations / call | Allocated bytes / call | Buffer copies / call | Median time / iter |
 | --- | ---: | ---: | ---: | ---: |
-| `sum_split` | 2 | 592 | 0 | 155.5 ns |
-| `sum_streaming` | 0 | 0 | 0 | 37.69 ns |
+| `sum_split` | 2 | 592 | 0 | 152.3 ns |
+| `sum_streaming` | 0 | 0 | 0 | 37.68 ns |
 
-On this workload and machine, removing the split allocations reduced both the deterministic allocation count and the measured median time (about 4.1× in this recorded run). The deterministic counters are the reproducible part; the time ratio is specific to this host, build, and run. A different input mix with many short fields, or a parser with more validation, could shift the balance.
+On this workload and machine, removing the split allocations reduced both the deterministic allocation count and the measured median time (about 4.0× in this recorded run). The deterministic counters are the reproducible part; the time ratio is specific to this host, build, and run. A different input mix with many short fields, or a parser with more validation, could shift the balance.
 
 ## What the case study does not establish
 
@@ -129,7 +129,7 @@ Keep the conclusion scoped to the evidence:
 
 The same tools and benchmark suite can now be reused for the next controlled experiment: change one condition, run the tests and the same measurement, and keep or reject the change based on evidence. `blood guide perf` lists the current profiling, benchmarking, budget, and build options for the pinned toolchain.
 
-The commands and rules here come from `blood guide perf`, the pinned [`std.perf` source](https://github.com/anomalyco/blood/blob/v0.0.25/std/perf.blood), and its [tests](https://github.com/anomalyco/blood/blob/v0.0.25/std/perf_tests.blood). The checked source for this case study is [`examples/perf-lab/main.blood`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/perf-lab/main.blood).
+The commands and rules here come from `blood guide perf`, the pinned [`std.perf` source](https://github.com/anomalyco/blood/blob/v0.0.28/std/perf.blood), and its [tests](https://github.com/anomalyco/blood/blob/v0.0.28/std/perf_tests.blood). The checked source for this case study is [`examples/perf-lab/main.blood`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/perf-lab/main.blood).
 
 ## Exercises
 

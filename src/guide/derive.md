@@ -6,12 +6,12 @@ Our example is a small profile card. It will compare and print `Profile` values,
 
 ## Create the profile package
 
-Create a package and pin it to Blood v0.0.25:
+Create a package and pin it to Blood v0.0.28:
 
 ```sh
 blood new profilecard
 cd profilecard
-blood toolchain use 0.0.25
+blood toolchain use 0.0.28
 ```
 
 The generated manifest needs no extra dependency for JSON:
@@ -203,7 +203,7 @@ The output contains implementations for all three derived traits. The JSON decod
 ```blood
 impl std.Eq for Profile {
     fn eq(v0: Profile, v1: Profile) -> bool {
-        std.Eq.eq(v0.id, v1.id) && std.Eq.eq(v0.name, v1.name) && std.Eq.eq(v0.bio, v1.bio) && std.Eq.eq(v0.tags, v1.tags)
+        std.Eq.eq(v0.id, v1.id) && std.Eq.eq(v0.name, v1.name) && (std.Eq.eq(v0.bio, v1.bio) && std.Eq.eq(v0.tags, v1.tags))
     }
 }
 ```
@@ -253,7 +253,7 @@ blood show --sig std.meta.derive_json
 ```
 
 ```text
-1 | pub fn std.meta.derive_json(s: std.meta.Schema) -> std.meta.DerivePlan
+pub fn std.meta.derive_json(s: std.meta.Schema) -> std.meta.DerivePlan
 ```
 
 When we write `@derive(std.Json)`, Blood invokes this function at compile time with a `std.meta.Schema` describing the target. The returned `std.meta.DerivePlan` describes the implementation to emit. `Eq` and `Show` use the same overall mechanism with their own deriver functions. This work happens before our program runs; `std.meta.derive_json` is not called each time we encode a profile.
@@ -292,5 +292,5 @@ We now have a practical boundary between two representations. Blood code works w
 
 1. Remove `@std.Json(omit_empty)` from only `bio`. Predict the new encoding of the empty Ada profile and which exact-string assertion fails. Make the test match the new intended format, then decode the new JSON and check that it still round trips.
 2. Change the rename from `displayName` to `title`. Update both successful fixtures and the malformed-input fixture. If you leave `displayName` in the malformed object, which failure do you see instead of the `tags` type error, and why?
-3. Run `blood show --expanded profilecard.Profile` and locate the decoder's checks for duplicate and missing fields. Compare those paths with the shorter encoder. Which field mask bits correspond to `id` and `displayName` in this v0.0.25 expansion?
+3. Run `blood show --expanded profilecard.Profile` and locate the decoder's checks for duplicate and missing fields. Compare those paths with the shorter encoder. Which field mask bits correspond to `id` and `displayName` in this v0.0.28 expansion?
 4. Add an optional `website: str` field with `omit_empty`. Add one empty and one nonempty round-trip case, then inspect the expansion to confirm the new conditional write.

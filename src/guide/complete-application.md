@@ -13,12 +13,12 @@ We'll also verify the summary rule for every completion state of four tasks. Six
 
 ## Requirements and package boundaries
 
-Create the package and pin it to Blood v0.0.25:
+Create the package and pin it to Blood v0.0.28:
 
 ```sh
 blood new taskleaf
 cd taskleaf
-blood toolchain use 0.0.25
+blood toolchain use 0.0.28
 ```
 
 Add explicit capability ceilings for the filesystem, environment, and standard I/O:
@@ -95,7 +95,7 @@ For an existing file, `std.json.decode<Vec<Task>>(text)?` uses both the derived 
 [{"id":1,"title":"Write the book","done":false},{"id":2,"title":"Review","done":false}]
 ```
 
-`save` moves in the opposite direction with `std.json.encode(tasks)`. It passes the encoded UTF-8 bytes to `std.sys.Fs.write_atomic`. In v0.0.25, that operation writes a sibling temporary file and atomically renames it over the destination. A failure before the rename removes the temporary file and leaves an existing destination intact. This is a better fit than streaming directly over our only copy of the store.
+`save` moves in the opposite direction with `std.json.encode(tasks)`. It passes the encoded UTF-8 bytes to `std.sys.Fs.write_atomic`. In v0.0.28, that operation writes a sibling temporary file and atomically renames it over the destination. A failure before the rename removes the temporary file and leaves an existing destination intact. This is a better fit than streaming directly over our only copy of the store.
 
 Atomic replacement is not a durability or concurrency promise. `write_atomic` omits `fsync`; use the durable filesystem operations when power-loss guarantees are required. Two independent taskleaf processes can also both read the same old vector and then replace it, with the later writer losing the earlier writer's update. Our small application deliberately doesn't add locking or merge concurrent processes.
 

@@ -49,7 +49,7 @@ mkdir "$tmp/fresh"
 blood new "$tmp/fresh/hello" > /dev/null
 (
     cd "$tmp/fresh/hello"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/hello/package.blood" examples/getting-started/package.blood "generated package.blood"
 assert_exact "$tmp/fresh/hello/main.blood" examples/getting-started/main.blood "generated main.blood"
@@ -57,7 +57,7 @@ assert_exact "$tmp/fresh/hello/main.blood" examples/getting-started/main.blood "
 blood new "$tmp/fresh/fizzbuzz" > /dev/null
 (
     cd "$tmp/fresh/fizzbuzz"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/fizzbuzz/package.blood" examples/fizzbuzz/package.blood "generated fizzbuzz package.blood"
 sed -e 's/^namespace hello$/namespace fizzbuzz/' -e 's/from hello/from fizzbuzz/g' \
@@ -67,7 +67,7 @@ assert_exact "$tmp/fresh/fizzbuzz/main.blood" "$tmp/fizzbuzz-main.expected" "gen
 blood new "$tmp/fresh/numberlab" > /dev/null
 (
     cd "$tmp/fresh/numberlab"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/numberlab/package.blood" examples/numberlab/package.blood "generated numberlab package.blood"
 sed -e 's/^namespace hello$/namespace numberlab/' -e 's/from hello/from numberlab/g' \
@@ -77,7 +77,7 @@ assert_exact "$tmp/fresh/numberlab/main.blood" "$tmp/numberlab-main.expected" "g
 blood new "$tmp/fresh/parceldesk" > /dev/null
 (
     cd "$tmp/fresh/parceldesk"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/parceldesk/package.blood" examples/parceldesk/package.blood "generated parceldesk package.blood"
 sed -e 's/^namespace hello$/namespace parceldesk/' -e 's/from hello/from parceldesk/g' \
@@ -87,7 +87,7 @@ assert_exact "$tmp/fresh/parceldesk/main.blood" "$tmp/parceldesk-main.expected" 
 blood new "$tmp/fresh/stockroom" > /dev/null
 (
     cd "$tmp/fresh/stockroom"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/stockroom/package.blood" examples/stockroom/package.blood "generated stockroom package.blood"
 sed -e 's/^namespace hello$/namespace stockroom/' -e 's/from hello/from stockroom/g' \
@@ -97,7 +97,7 @@ assert_exact "$tmp/fresh/stockroom/main.blood" "$tmp/stockroom-main.expected" "g
 blood new "$tmp/fresh/ferrydesk" > /dev/null
 (
     cd "$tmp/fresh/ferrydesk"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/ferrydesk/package.blood" examples/ferrydesk/package.blood "generated ferrydesk package.blood"
 sed -e 's/^namespace hello$/namespace ferrydesk/' -e 's/from hello/from ferrydesk/g' \
@@ -107,7 +107,7 @@ assert_exact "$tmp/fresh/ferrydesk/main.blood" "$tmp/ferrydesk-main.expected" "g
 blood new "$tmp/fresh/labelpress" > /dev/null
 (
     cd "$tmp/fresh/labelpress"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/labelpress/package.blood" examples/labelpress/package.blood "generated labelpress package.blood"
 sed -e 's/^namespace hello$/namespace labelpress/' -e 's/from hello/from labelpress/g' \
@@ -117,7 +117,7 @@ assert_exact "$tmp/fresh/labelpress/main.blood" "$tmp/labelpress-main.expected" 
 blood new "$tmp/fresh/readinglog" > /dev/null
 (
     cd "$tmp/fresh/readinglog"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/readinglog/package.blood" examples/readinglog/package.blood "generated readinglog package.blood"
 sed -e 's/^namespace hello$/namespace readinglog/' -e 's/from hello/from readinglog/g' \
@@ -127,7 +127,7 @@ assert_exact "$tmp/fresh/readinglog/main.blood" "$tmp/readinglog-main.expected" 
 blood new "$tmp/fresh/scorecard" > /dev/null
 (
     cd "$tmp/fresh/scorecard"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/scorecard/package.blood" examples/scorecard/package.blood "generated scorecard package.blood"
 sed -e 's/^namespace hello$/namespace scorecard/' -e 's/from hello/from scorecard/g' \
@@ -137,7 +137,7 @@ assert_exact "$tmp/fresh/scorecard/main.blood" "$tmp/scorecard-main.expected" "g
 blood new "$tmp/fresh/notedesk" > /dev/null
 (
     cd "$tmp/fresh/notedesk"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/notedesk/package.blood" examples/notedesk/package.blood "generated notedesk package.blood"
 sed -e 's/^namespace hello$/namespace notedesk/' -e 's/from hello/from notedesk/g' \
@@ -147,7 +147,7 @@ assert_exact "$tmp/fresh/notedesk/main.blood" "$tmp/notedesk-main.expected" "gen
 blood new "$tmp/fresh/qualitydesk" > /dev/null
 (
     cd "$tmp/fresh/qualitydesk"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/qualitydesk/package.blood" examples/qualitydesk/package.blood "generated qualitydesk package.blood"
 sed -e 's/^namespace hello$/namespace qualitydesk/' -e 's/from hello/from qualitydesk/g' \
@@ -157,7 +157,7 @@ assert_exact "$tmp/fresh/qualitydesk/main.blood" "$tmp/qualitydesk-main.expected
 blood new "$tmp/fresh/profilecard" > /dev/null
 (
     cd "$tmp/fresh/profilecard"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/profilecard/package.blood" examples/profilecard/package.blood "generated profilecard package.blood"
 sed -e 's/^namespace hello$/namespace profilecard/' -e 's/from hello/from profilecard/g' \
@@ -167,9 +167,9 @@ assert_exact "$tmp/fresh/profilecard/main.blood" "$tmp/profilecard-main.expected
 blood new "$tmp/fresh/taskleaf" > /dev/null
 (
     cd "$tmp/fresh/taskleaf"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
-sed 's/^    toolchain: "0.0.25"$/    toolchain: "0.0.25"\
+sed 's/^    toolchain: "0.0.28"$/    toolchain: "0.0.28"\
     caps: [.Fs, .Env, .Stdio]/' \
     "$tmp/fresh/taskleaf/package.blood" > "$tmp/taskleaf-package.expected"
 assert_exact "$tmp/taskleaf-package.expected" examples/taskleaf/package.blood "generated taskleaf package.blood"
@@ -180,9 +180,9 @@ assert_exact "$tmp/fresh/taskleaf/main.blood" "$tmp/taskleaf-main.expected" "gen
 blood new "$tmp/fresh/wordworks" > /dev/null
 (
     cd "$tmp/fresh/wordworks"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
-sed 's/^    toolchain: "0.0.25"$/    toolchain: "0.0.25"\
+sed 's/^    toolchain: "0.0.28"$/    toolchain: "0.0.28"\
     caps: [.Stdio, .Scheduler]\
     test_caps: [.Scheduler, .Clock]/' \
     "$tmp/fresh/wordworks/package.blood" > "$tmp/wordworks-package.expected"
@@ -194,7 +194,7 @@ assert_exact "$tmp/fresh/wordworks/main.blood" "$tmp/wordworks-main.expected" "g
 blood new "$tmp/fresh/airlock" > /dev/null
 (
     cd "$tmp/fresh/airlock"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
     export BLOOD_PKG_CACHE="$tmp/airlock-template-pkg-cache"
     blood pkg add verify --test > "$tmp/airlock-add.actual"
     blood pkg lock > "$tmp/airlock-template-lock.actual"
@@ -204,7 +204,7 @@ assert_exact "$tmp/fresh/airlock/package.lock" examples/airlock/package.lock "ge
 cat > "$tmp/airlock-add.expected" <<'EOF'
 pkg: added verify
   Dep { name: "verify", source: .Blood }
-  + verify 0.1.0 (427981f4d5a5)
+  + verify 0.1.0 (c3b7430d145e)
 EOF
 assert_exact "$tmp/airlock-add.actual" "$tmp/airlock-add.expected" "airlock dependency addition"
 sed -e 's/^namespace hello$/namespace airlock/' -e 's/from hello/from airlock/g' \
@@ -214,7 +214,7 @@ assert_exact "$tmp/airlock-main.expected" "$tmp/fresh/airlock/main.blood" "gener
 blood new "$tmp/fresh/chapterdesk" > /dev/null
 (
     cd "$tmp/fresh/chapterdesk"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
     export BLOOD_PKG_CACHE="$tmp/chapterdesk-template-pkg-cache"
     status=0
     blood pkg add tui --caps .Env --allow-ffi > "$tmp/chapterdesk-add.actual" 2>&1 || status=$?
@@ -223,13 +223,12 @@ blood new "$tmp/fresh/chapterdesk" > /dev/null
 cat > "$tmp/chapterdesk-add.expected" <<'EOF'
 pkg: authority approval required (no files modified)
   transitive dependency 'terminal' (via tui -> terminal) requires caps: [.Env], allow_ffi: true (ffi (0 c_sources, 0 libs))
-    grants:   Grant { via: ["tui", "terminal"], caps: [.Env], allow_ffi: true }
+    grants:   Grant { via: ["tui", "terminal"], source: .Blood, caps: [.Env], allow_ffi: true }
 EOF
 assert_exact "$tmp/chapterdesk-add.actual" "$tmp/chapterdesk-add.expected" "chapterdesk dependency authority output"
-sed 's/^    toolchain: "0.0.25"$/    toolchain: "0.0.25"\
+sed 's/^    toolchain: "0.0.28"$/    toolchain: "0.0.28"\
     ffi: Ffi {}\
-    deps: [Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true }]\
-    grants: [Grant { via: ["tui", "terminal"], caps: [.Env], allow_ffi: true }]/' \
+    deps: [Dep { name: "terminal", source: .Blood, caps: [.Env], allow_ffi: true }, Dep { name: "ui.tokens", source: .Blood }, Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true }]/' \
     "$tmp/fresh/chapterdesk/package.blood" > "$tmp/chapterdesk-package.expected"
 assert_exact "$tmp/chapterdesk-package.expected" examples/chapterdesk/package.blood "chapterdesk reviewed dependency manifest"
 cp "$tmp/chapterdesk-package.expected" "$tmp/fresh/chapterdesk/package.blood"
@@ -242,9 +241,9 @@ assert_exact "$tmp/fresh/chapterdesk/package.lock" examples/chapterdesk/package.
 blood new "$tmp/fresh/targetprobe" > /dev/null
 (
     cd "$tmp/fresh/targetprobe"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
-sed 's/^    toolchain: "0.0.25"$/    toolchain: "0.0.25"\
+sed 's/^    toolchain: "0.0.28"$/    toolchain: "0.0.28"\
     caps: [.Stdio, .Scheduler]\
     ffi: Ffi { symbols: ["targetprobe_add"] }/' \
     "$tmp/fresh/targetprobe/package.blood" > "$tmp/targetprobe-package.expected"
@@ -258,7 +257,7 @@ sed 's/^    members: \[\]$/    members: ["shelfdesk", "shelfmath"]/' \
 mv "$tmp/shelfspace-workspace.expected" "$tmp/fresh/shelfspace/workspace.blood"
 (
     cd "$tmp/fresh/shelfspace"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 assert_exact "$tmp/fresh/shelfspace/workspace.blood" examples/shelfspace/workspace.blood "generated shelfspace workspace.blood"
 (
@@ -309,7 +308,8 @@ blood guide packages > "$tmp/guide-packages.actual"
 assert_contains "$tmp/guide-packages.actual" 'One `package.blood` per package; `workspace.blood` groups members.' "packages-guide project roots"
 assert_contains "$tmp/guide-packages.actual" '.Path { path: "../shared" }' "packages-guide path dependencies"
 assert_contains "$tmp/guide-packages.actual" '.Git { url, tag | branch | rev, path? }' "packages-guide Git dependencies"
-assert_contains "$tmp/guide-packages.actual" '`blood check` refuses functions needing ungranted access.' "packages-guide external authority"
+assert_contains "$tmp/guide-packages.actual" '`blood check` refuses ungranted access.' "packages-guide external authority"
+assert_contains "$tmp/guide-packages.actual" 'Transitive deps need a `Grant` with `via` (from a direct dep) and `source`' "packages-guide grant source requirement"
 assert_contains "$tmp/guide-packages.actual" 'Fetched `grants` are ignored and their `test_deps` aren'"'"'t fetched.' "packages-guide root grants"
 assert_contains "$tmp/guide-packages.actual" '`toolchain: "X.Y.Z"` pins the compiler' "packages-guide toolchain pins"
 assert_contains "$tmp/guide-packages.actual" 'Optional: `grants`, `toolchain` (below), `default` (no effect yet).' "packages-guide workspace fields"
@@ -342,10 +342,10 @@ blood guide traps > "$tmp/guide-traps.actual"
 assert_contains "$tmp/guide-traps.actual" 'Annotate/suffix: `let x: u64 = 5`, `5u64`.' "traps-guide numeric literal annotations"
 assert_contains "$tmp/guide-traps.actual" 'Checked: `+ - *` and unary `-` (`integer_overflow`)' "traps-guide checked arithmetic"
 assert_contains "$tmp/guide-traps.actual" 'division (`division_by_zero`)' "traps-guide division by zero"
-assert_contains "$tmp/guide-traps.actual" '`bounds_check` (use `v.get(i)?`)' "traps-guide indexing bounds check"
+assert_contains "$tmp/guide-traps.actual" '`bounds_check` (`v[i]`, `std.buf.get`; `Vec.get` fails `NotFound`)' "traps-guide indexing bounds check"
 assert_contains "$tmp/guide-traps.actual" 'No `Map.iter()` or `Vec.iter()`' "traps-guide collection iterator gap"
-assert_contains "$tmp/guide-traps.actual" 'Integer conversions never trap; a value that doesn'"'"'t fit wraps' "traps-guide integer conversion behavior"
-assert_contains "$tmp/guide-traps.actual" 'A float stops at the type'"'"'s limits instead, and NaN gives 0' "traps-guide float conversion behavior"
+assert_contains "$tmp/guide-traps.actual" 'Int conversions wrap (`(-4i64).to_u64()` is `std.u64.MAX - 3`); clamp first' "traps-guide integer conversion behavior"
+assert_contains "$tmp/guide-traps.actual" 'Float-to-int saturates; NaN gives 0.' "traps-guide float conversion behavior"
 
 blood guide bytes > "$tmp/guide-bytes.actual"
 assert_contains "$tmp/guide-bytes.actual" '`b"..."` is fixed `[u8; N]`' "bytes-guide fixed byte strings"
@@ -362,8 +362,8 @@ assert_contains "$tmp/guide-ownership.actual" 'Static (`cap == 0`) and borrowed 
 assert_contains "$tmp/guide-ownership.actual" "Views don't keep buffers alive" "ownership-guide view lifetime consequence"
 
 blood guide effects > "$tmp/guide-effects.actual"
-assert_contains "$tmp/guide-effects.actual" '`?` propagates. On a `Result<T, E>`' "effects-guide propagation"
-assert_contains "$tmp/guide-effects.actual" 'cover every failure or end `_ => ?` / `_ => v`' "effects-guide catch repropagation"
+assert_contains "$tmp/guide-effects.actual" '`?` propagates: on `Result<T, E>`' "effects-guide propagation"
+assert_contains "$tmp/guide-effects.actual" 'cover all or end `_ => ?` / `_ => v`' "effects-guide catch repropagation"
 assert_contains "$tmp/guide-effects.actual" 'Roots (`main`, tests) wire `provide { L } { .. }`' "effects-guide root providers"
 assert_contains "$tmp/guide-effects.actual" '`missing_provider` | layer needs unprovided service' "effects-guide missing-provider diagnostic"
 assert_contains "$tmp/guide-effects.actual" '`defer action` runs reverse on fallthrough' "effects-guide reverse defer order"
@@ -371,15 +371,15 @@ assert_contains "$tmp/guide-effects.actual" 'traps skip defers' "effects-guide t
 assert_contains "$tmp/guide-effects.actual" '`service_wiring` | `provide` capability fn cannot hold, or no provider' "effects-guide service-wiring diagnostic"
 
 blood guide testing > "$tmp/guide-testing.actual"
-assert_contains "$tmp/guide-testing.actual" '`dbg(expr)` returns the value and, except on Wasm or in `--release`, prints it' "testing-guide dbg"
-assert_contains "$tmp/guide-testing.actual" 'No matching test exits `2`.' "testing-guide no-match status"
+assert_contains "$tmp/guide-testing.actual" '`dbg(expr)` returns `expr`, prints stderr (silent: Wasm, release, `--emit ir` even with `--dev`,' "testing-guide dbg"
+assert_contains "$tmp/guide-testing.actual" 'No match exits `2`.' "testing-guide no-match status"
 assert_contains "$tmp/guide-testing.actual" '`-k TEXT`, `--list` | Name filter; list only.' "testing-guide listing and filtering"
-assert_contains "$tmp/guide-testing.actual" 'Fresh state per `provide`: `std.sys.Clock.Test`' "testing-guide fresh replacement state"
+assert_contains "$tmp/guide-testing.actual" 'Fresh per `provide`: `std.sys.Clock.Test`' "testing-guide fresh replacement state"
 
 blood guide concurrency > "$tmp/guide-concurrency.actual"
 assert_contains "$tmp/guide-concurrency.actual" '`scope { ... }` joins on exit.' "concurrency-guide scoped join"
 assert_contains "$tmp/guide-concurrency.actual" '`Task.join(move t) -> Result<T,E>`' "concurrency-guide fallible join"
-assert_contains "$tmp/guide-concurrency.actual" '`race_ok` waits for first success, else returns first error.' "concurrency-guide race_ok"
+assert_contains "$tmp/guide-concurrency.actual" '`race_ok`: first success, else first error.' "concurrency-guide race_ok"
 assert_contains "$tmp/guide-concurrency.actual" 'Natively, deterministic forks run inline' "concurrency-guide native deterministic scheduling"
 assert_contains "$tmp/guide-concurrency.actual" 'Close inputs before joining; bounded outputs before joining blocked senders.' "concurrency-guide channel lifecycle"
 
@@ -390,8 +390,10 @@ blood update --help > "$tmp/update-help.actual"
 assert_contains "$tmp/update-help.actual" 'exits 0 if current, 1 if an update is available, or 2 on error' "update-help exit statuses"
 blood cache prune --help > "$tmp/cache-help.actual"
 assert_contains "$tmp/cache-help.actual" 'usage: blood cache prune [--max-gb N] [--dry-run]' "cache-help prune options"
-blood daemon --help > "$tmp/daemon-help.actual"
-assert_contains "$tmp/daemon-help.actual" 'usage: blood daemon start|stop|status|serve [--stdio]' "daemon-help commands"
+status=0
+blood daemon --help > "$tmp/daemon-help.actual" 2>&1 || status=$?
+assert_status "$status" 2 "daemon retired status"
+assert_contains "$tmp/daemon-help.actual" '`blood daemon` is retired; run `blood check` and `blood build` directly' "daemon retired message"
 blood lsp --help > "$tmp/lsp-help.actual"
 assert_contains "$tmp/lsp-help.actual" 'usage: blood lsp' "lsp-help command"
 
@@ -475,18 +477,18 @@ assert_contains "$tmp/guide-perf.actual" 'std.perf.Bencher' "performance guide B
 assert_contains "$tmp/guide-perf.actual" 'Any matched benchmark declaring `needs` exits 1' "benchmark service boundary"
 assert_contains "$tmp/guide-perf.actual" 'exits 2 if instructions, allocations or copies rise' "performance guide comparison exit contract"
 assert_contains "$tmp/stdlib-vec.map" 'pub fn std.Vec.get_view<T>(v: std.Vec<T>, i: u64) -> std.Option<view T>' "Vec module signature map"
-assert_contains "$tmp/layout-mem.map" 'pub fn std.mem.size_of<T: ?Discard>() -> u64 = @intrinsic("size_of")' "size_of inspection signature"
-assert_contains "$tmp/layout-mem.map" 'pub fn std.mem.align_of<T: ?Discard>() -> u64 = @intrinsic("align_of")' "align_of inspection signature"
+assert_contains "$tmp/layout-mem.map" 'pub fn std.mem.size_of<T: ?Discard>() -> u64' "size_of inspection signature"
+assert_contains "$tmp/layout-mem.map" 'pub fn std.mem.align_of<T: ?Discard>() -> u64' "align_of inspection signature"
 assert_contains "$tmp/layout-buffer-types.show" 'items: buf<T>' "Vec buffer wrapper inspection"
 assert_contains "$tmp/layout-buffer-types.show" 'priv slot: buf<T>' "Box source-level buffer wrapper inspection"
-assert_contains "$tmp/stdlib-bind.map" 'pub trait Pack' "bind namespace signature map"
+assert_contains "$tmp/stdlib-bind.map" 'pub trait bind.Pack' "bind namespace signature map"
 assert_contains "$tmp/guide-std.actual" 'std.Vec<T>' "standard-library guide collections"
 assert_contains "$tmp/guide-std.actual" 'std.json' "standard-library guide JSON"
 assert_contains "$tmp/stdlib-selected.map" 'pub fn std.Vec.get_view<T>(v: std.Vec<T>, i: u64) -> std.Option<view T>' "borrowing Vec lookup signature"
 assert_contains "$tmp/stdlib-selected.map" 'pub fn std.Vec.get_cloned<T: std.Clone>(v: std.Vec<T>, i: u64) -> std.Option<T>' "cloning Vec lookup signature"
 assert_contains "$tmp/stdlib-selected.map" 'pub fn std.Vec.get<T: std.Clone>(v: std.Vec<T>, i: u64) -> T fails { std.NotFound }' "failing Vec lookup signature"
-assert_contains "$tmp/stdlib-selected.map" 'pub fn SecureMap.new<K, V>() -> SecureMap<K, V> needs { std.sys.Random } fails { std.sys.IoError }' "SecureMap constructor authority"
-assert_contains "$tmp/stdlib-selected.map" 'pub fn SecureMap.get_view<K: Eq + SipHash, V>(m: SecureMap<K, V>, k: K) -> Option<view V>' "SecureMap lookup bounds"
+assert_contains "$tmp/stdlib-selected.map" 'pub fn std.SecureMap.new<K, V>() -> SecureMap<K, V> needs { std.sys.Random } fails { std.sys.IoError }' "SecureMap constructor authority"
+assert_contains "$tmp/stdlib-selected.map" 'pub fn std.SecureMap.get_view<K: Eq + SipHash, V>(m: SecureMap<K, V>, k: K) -> Option<view V>' "SecureMap lookup bounds"
 assert_contains "$tmp/stdlib-map.normalized" 'fast deterministic unseeded hash' "Map deterministic unseeded hashing"
 assert_contains "$tmp/stdlib-map.normalized" 'Not HashDoS-safe: use `std.SecureMap` for untrusted keys' "Map negated HashDoS warning"
 assert_contains "$tmp/stdlib-set.show" 'A set of items: a `Map` with no values.' "Set Map-backed role"
@@ -505,20 +507,20 @@ assert_contains "$tmp/stdlib-bind-reader.show" 'Depth counts' "bind.Reader nesti
 assert_contains "$tmp/stdlib-bind-reader.show" 'depth: u64' "bind.Reader depth field"
 assert_contains "$tmp/stdlib-bind-reader.show" 'priv budget: u64' "bind.Reader budget field"
 assert_contains "$tmp/stdlib-bind-reader.show" 'budget is shared by all arguments of a call.' "bind.Reader shared budget"
-assert_contains "$tmp/stdlib-bind-reader.map" 'pub fn charge(mut r: Reader, n: u64) fails { Malformed }' "bind.Reader budget failure"
-assert_contains "$tmp/stdlib-bind-reader.map" 'pub fn enter(mut r: Reader) fails { Malformed }' "bind.Reader nesting failure"
+assert_contains "$tmp/stdlib-bind-reader.map" 'pub fn bind.charge(mut r: Reader, n: u64) fails { Malformed }' "bind.Reader budget failure"
+assert_contains "$tmp/stdlib-bind-reader.map" 'pub fn bind.enter(mut r: Reader) fails { Malformed }' "bind.Reader nesting failure"
 assert_contains "$tmp/stdlib-cli-command.show" '`header` names the program' "cli.Command role"
 assert_contains "$tmp/stdlib-cli-spec.show" 'Every command and argument of a program' "cli.Spec shared metadata"
 assert_contains "$tmp/stdlib-cli-spec.show" 'all read this one value.' "cli.Spec consumers"
-assert_contains "$tmp/stdlib-cli-services.map" 'pub fn parse_self<T: cli.Command>() -> T needs { std.sys.Env, std.sys.Process } fails { cli.Usage }' "cli.parse_self service needs"
-assert_contains "$tmp/stdlib-cli-services.map" 'pub fn run<T: cli.Command>(body: |T| -> u8 fails E) -> u8 needs { std.sys.Env, std.sys.Process, std.sys.Stdio } fails E' "cli.run service needs"
+assert_contains "$tmp/stdlib-cli-services.map" 'pub fn cli.parse_self<T: cli.Command>() -> T needs { std.sys.Env, std.sys.Process } fails { cli.Usage }' "cli.parse_self service needs"
+assert_contains "$tmp/stdlib-cli-services.map" 'pub fn cli.run<T: cli.Command>(body: |T| -> u8 fails E) -> u8 needs { std.sys.Env, std.sys.Process, std.sys.Stdio } fails E' "cli.run service needs"
 assert_contains "$tmp/stdlib-raw-operand.show" 'One positional argument carrying lossless OS bytes' "cli.RawOperand lossless paths"
 assert_contains "$tmp/stdlib-raw-operand.show" 'appeared after a literal `--`' "cli.RawOperand double-dash field"
 assert_contains "$tmp/stdlib-raw-operand.show" 'a literal file named `-`' "cli.RawOperand literal dash distinction"
 assert_contains "$tmp/stdlib-ws-file-span.show" '1-based `line` and `col`' "ws.FileSpan coordinates"
 assert_contains "$tmp/stdlib-ws-file-span.show" 'half-open `[byte_lo, byte_hi)`' "ws.FileSpan byte range"
 assert_contains "$tmp/stdlib-ws-stage.show" 'Compiler or lint stage that produced a diagnostic.' "ws.Stage role"
-assert_contains "$tmp/stdlib-ws-trace-step.show" 'pub struct TraceStep' "ws.TraceStep shape"
+assert_contains "$tmp/stdlib-ws-trace-step.show" 'pub struct ws.TraceStep' "ws.TraceStep shape"
 assert_contains "$tmp/stdlib-ws-trace-step.show" 'span: std.Option<FileSpan>' "ws.TraceStep source span"
 assert_contains "$tmp/stdlib-ws-api.map" 'impl std.Json for ws.Diagnostic' "ws.Diagnostic JSON capability"
 assert_contains "$tmp/stdlib-ws-api.map" 'impl std.Json for ws.FileSpan' "ws.FileSpan JSON capability"
@@ -533,7 +535,7 @@ printf 'ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0\n'
 blood new "$tmp/fresh/language-reference" --name language_reference > /dev/null
 (
     cd "$tmp/fresh/language-reference"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
     cat > main.blood <<'EOF'
 namespace language_reference
 
@@ -776,7 +778,7 @@ status=0
 (cd "$namingguide_probe" && blood lint > "$tmp/namingguide-lexicon.log" 2>&1) || status=$?
 assert_status "$status" 0 "namingguide lexicon advice status"
 cat > "$tmp/namingguide-lexicon.expected" <<'EOF'
-main.blood:3:1: advice lint[banned_knob_name] (namingguide.RequestOpts): public struct `namingguide.RequestOpts` ends with `Opts`; spell out `Options` in public APIs | fix: rename `namingguide.RequestOpts` to end with `Options` instead of `Opts`
+main.blood:3:1: advice lint[banned_knob_name] (namingguide.RequestOpts): public struct `namingguide.RequestOpts` ends with `Opts`; spell out `Options` | fix: rename `namingguide.RequestOpts` to end with `Options` instead of `Opts`
 EOF
 assert_exact "$tmp/namingguide-lexicon.log" "$tmp/namingguide-lexicon.expected" "namingguide lexicon lint finding"
 
@@ -855,9 +857,9 @@ cat > "$tmp/airlock-run.expected" <<'EOF'
 2 + 1: rejected
 EOF
 assert_exact "$tmp/airlock.run" "$tmp/airlock-run.expected" "airlock blood run"
-assert_contains "$tmp/work/airlock/package.lock" 'ref: "refs/tags/v0.0.25"' "airlock dependency tag lock"
-assert_contains "$tmp/work/airlock/package.lock" 'commit: "427981f4d5a53da52eaa1f70b75170bd23c2de46"' "airlock dependency commit lock"
-assert_contains "$tmp/work/airlock/package.lock" 'hash: "blake3:aba798d9b2015ce8b0b00bd7c4b261c4eb4dce4e5ebe5681493b44d6226e4b0a"' "airlock dependency content lock"
+assert_contains "$tmp/work/airlock/package.lock" 'ref: "refs/tags/v0.0.28"' "airlock dependency tag lock"
+assert_contains "$tmp/work/airlock/package.lock" 'commit: "c3b7430d145ebedb7248e0b92a86780d14c8c211"' "airlock dependency commit lock"
+assert_contains "$tmp/work/airlock/package.lock" 'hash: "blake3:11a28cbf2cb3c2915410378eaa02fb52e521b58189988a679ef5468294e0ca1f"' "airlock dependency content lock"
 
 assert_exact "$tmp/chapterdesk.check" "$tmp/check.expected" "chapterdesk blood check"
 assert_exact "$tmp/chapterdesk.lint" "$tmp/lint.expected" "chapterdesk blood lint"
@@ -871,9 +873,9 @@ pkg: 6 verified dependencies
 EOF
 assert_exact "$tmp/chapterdesk.fetch" "$tmp/chapterdesk-fetch.expected" "chapterdesk fresh-cache dependency fetch"
 assert_exact "$tmp/chapterdesk-template-lock.actual" "$tmp/chapterdesk-fetch.expected" "chapterdesk generated dependency lock"
-assert_contains "$tmp/work/chapterdesk/package.lock" 'ref: "refs/tags/v0.0.25"' "chapterdesk dependency tag lock"
-assert_contains "$tmp/work/chapterdesk/package.lock" 'commit: "427981f4d5a53da52eaa1f70b75170bd23c2de46"' "chapterdesk dependency commit lock"
-assert_contains "$tmp/work/chapterdesk/package.lock" 'hash: "blake3:2b9a96f6f99c71db88abdb5be056ddd2975a1f3951d214d05a2886ff81d19d55"' "chapterdesk tui content lock"
+assert_contains "$tmp/work/chapterdesk/package.lock" 'ref: "refs/tags/v0.0.28"' "chapterdesk dependency tag lock"
+assert_contains "$tmp/work/chapterdesk/package.lock" 'commit: "c3b7430d145ebedb7248e0b92a86780d14c8c211"' "chapterdesk dependency commit lock"
+assert_contains "$tmp/work/chapterdesk/package.lock" 'hash: "blake3:6aa98a9436cde26da3e232922aa6fe751bc55a1d076d26cc58870913879ba3a3"' "chapterdesk tui content lock"
 
 assert_exact "$tmp/targetprobe.check" "$tmp/check.expected" "targetprobe blood check"
 assert_exact "$tmp/targetprobe.lint" "$tmp/lint.expected" "targetprobe blood lint"
@@ -940,9 +942,9 @@ assert_exact "$tmp/linear-resources.run" "$tmp/linear-resources-run.expected" "l
     blood show --docs std.mem.take std.mem.replace std.Vec.take std.Vec.replace \
         std.Vec.drain_with std.sync.Shared.release_mutex_with > "$tmp/linear-apis.show"
 )
-assert_contains "$tmp/linear-handles.map" 'pub linear struct Shared<T>' "Shared is linear"
+assert_contains "$tmp/linear-handles.map" 'pub linear struct std.sync.Shared<T>' "Shared is linear"
 assert_contains "$tmp/linear-handles.map" 'pub linear struct std.os.Fd' "Fd is linear"
-assert_contains "$tmp/linear-handles.map" 'pub fn Shared.release_mutex_with<T: ?Discard + std.Portable>(move s: Shared<Mutex<T>>, drop_value: |move T| -> () from { drop_value })' "Shared linear payload release signature"
+assert_contains "$tmp/linear-handles.map" 'pub fn std.sync.Shared.release_mutex_with<T: ?Discard + std.Portable>(move s: Shared<Mutex<T>>, drop_value: |move T| -> () from { drop_value })' "Shared linear payload release signature"
 assert_contains "$tmp/linear-handles.map" 'pub fn std.os.close(move fd: std.os.Fd) needs { std.os.Libc } fails { std.os.Errno }' "Fd consuming close signature"
 assert_contains "$tmp/linear-handles.map" 'pub fn std.sys.Fs.close_quiet(move fd: std.os.Fd) needs { std.sys.Fs }' "Fd quiet cleanup signature"
 assert_contains "$tmp/linear-apis.show" 'Move out an owned value and leave its default' "mem.take default replacement documentation"
@@ -1252,27 +1254,27 @@ status=0
 (cd "$tmp/work/simd-lab" && blood profile simdlab.count_lower --prove > "$tmp/simd-prove.log" 2>&1) || status=$?
 assert_status "$status" 0 "simd-lab prove inspection"
 assert_contains "$tmp/simd-prove.log" 'prove simdlab.count_lower' "simd-lab prove entry"
-assert_contains "$tmp/simd-prove.log" '[LOOP] CHECKED  int_add  main.blood:19:9' "simd-lab prove checked line"
-assert_contains "$tmp/simd-prove.log" '[LOOP] PROVED  int_add  main.blood:20:9' "simd-lab prove proved line"
-assert_contains "$tmp/simd-prove.log" '1 proved, 1 checked (50.0% loop-proved)' "simd-lab prove summary"
+assert_contains "$tmp/simd-prove.log" '[LOOP] PROVED  int_add  main.blood:19:9' "simd-lab prove count line"
+assert_contains "$tmp/simd-prove.log" '[LOOP] PROVED  int_add  main.blood:20:9' "simd-lab prove increment line"
+assert_contains "$tmp/simd-prove.log" '2 proved, 0 checked (100.0% loop-proved)' "simd-lab prove summary"
 (cd "$tmp/work/simd-lab" && blood map --sig std/simd.blood > "$tmp/simd-api.map")
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.load(bytes: [u8], at: u64) -> simd<u8, 16> = @intrinsic("simd_load")' "simd u8x16 load signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x32.load(bytes: [u8], at: u64) -> simd<u8, 32> = @intrinsic("simd_load")' "simd u8x32 load signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x64.load(bytes: [u8], at: u64) -> simd<u8, 64> = @intrinsic("simd_load")' "simd u8x64 load signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.i8x16.splat(x: i8) -> simd<i8, 16> = @intrinsic("simd_splat")' "simd i8 shape signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.f32x4.splat(x: f32) -> simd<f32, 4> = @intrinsic("simd_splat")' "simd float shape signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.load_slice(bytes: [u8], at: u64) -> simd<u8, 16> = @intrinsic("simd_load_slice")' "simd u8x16 load_slice signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.store(v: simd<u8, 16>, mut dst: [u8], at: u64) = @intrinsic("simd_store")' "simd u8x16 store signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.store_slice(v: simd<u8, 16>, mut dst: [u8], at: u64) = @intrinsic("simd_store_slice")' "simd u8x16 store_slice signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.lane(v: simd<u8, 16>, i: u64) -> u8 = @intrinsic("simd_lane")' "simd u8x16 lane signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.load(bytes: [u8], at: u64) -> simd<u8, 16>' "simd u8x16 load signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x32.load(bytes: [u8], at: u64) -> simd<u8, 32>' "simd u8x32 load signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x64.load(bytes: [u8], at: u64) -> simd<u8, 64>' "simd u8x64 load signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.i8x16.splat(x: i8) -> simd<i8, 16>' "simd i8 shape signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.f32x4.splat(x: f32) -> simd<f32, 4>' "simd float shape signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.load_slice(bytes: [u8], at: u64) -> simd<u8, 16>' "simd u8x16 load_slice signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.store(v: simd<u8, 16>, mut dst: [u8], at: u64)' "simd u8x16 store signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.store_slice(v: simd<u8, 16>, mut dst: [u8], at: u64)' "simd u8x16 store_slice signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.lane(v: simd<u8, 16>, i: u64) -> u8' "simd u8x16 lane signature"
 assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.load_tail(bytes: [u8], at: u64, pad: u8) -> simd<u8, 16> requires at <= bytes.len' "simd u8x16 load_tail signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.sat_add(a: simd<u8, 16>, b: simd<u8, 16>) -> simd<u8, 16> = @intrinsic("simd_sat_add")' "simd u8x16 sat_add signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.sat_sub(a: simd<u8, 16>, b: simd<u8, 16>) -> simd<u8, 16> = @intrinsic("simd_sat_sub")' "simd u8x16 sat_sub signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.select(m: simd<bool, 16>, t: simd<u8, 16>, f: simd<u8, 16>) -> simd<u8, 16> = @intrinsic("simd_select")' "simd u8x16 select signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.sat_add(a: simd<u8, 16>, b: simd<u8, 16>) -> simd<u8, 16>' "simd u8x16 sat_add signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.sat_sub(a: simd<u8, 16>, b: simd<u8, 16>) -> simd<u8, 16>' "simd u8x16 sat_sub signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.select(m: simd<bool, 16>, t: simd<u8, 16>, f: simd<u8, 16>) -> simd<u8, 16>' "simd u8x16 select signature"
 assert_contains "$tmp/simd-api.map" 'pub fn std.simd.u8x16.in_range(v: simd<u8, 16>, lo: u8, hi: u8) -> simd<bool, 16> requires lo <= hi' "simd u8x16 in_range signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx16.bitmask(m: simd<bool, 16>) -> u32 = @intrinsic("simd_movemask")' "simd boolx16 bitmask signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx32.bitmask(m: simd<bool, 32>) -> u32 = @intrinsic("simd_movemask")' "simd boolx32 bitmask signature"
-assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx64.bitmask(m: simd<bool, 64>) -> u64 = @intrinsic("simd_movemask")' "simd boolx64 bitmask signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx16.bitmask(m: simd<bool, 16>) -> u32' "simd boolx16 bitmask signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx32.bitmask(m: simd<bool, 32>) -> u32' "simd boolx32 bitmask signature"
+assert_contains "$tmp/simd-api.map" 'pub fn std.simd.boolx64.bitmask(m: simd<bool, 64>) -> u64' "simd boolx64 bitmask signature"
 
 # Performance workbench: deterministic counters, allocation profiles, and benchmarks.
 assert_exact "$tmp/perf-lab.check" "$tmp/check.expected" "perf-lab blood check"
@@ -1304,7 +1306,7 @@ status=0
 (cd "$tmp/work/perf-lab" && blood bench --samples 3 --save perf-base \
     > "$tmp/perf-bench-save.log" 2>&1) || status=$?
 assert_status "$status" 0 "perf-lab benchmark save"
-assert_contains "$tmp/perf-bench-save.log" 'saved baseline: .blood/bench/perf-base.jsonl' "perf-lab benchmark save path"
+assert_contains "$tmp/perf-bench-save.log" '.blood/bench/perf-base.jsonl' "perf-lab benchmark save path"
 status=0
 (cd "$tmp/work/perf-lab" && blood bench --samples 3 --compare perf-base \
     > "$tmp/perf-bench-compare.log" 2>&1) || status=$?
@@ -1314,7 +1316,8 @@ status=0
 (cd "$tmp/work/perf-lab" && blood profile perflab.streaming_main --alloc --save perf-prof \
     > "$tmp/perf-prof-save.log" 2>&1) || status=$?
 assert_status "$status" 0 "perf-lab profile save"
-assert_contains "$tmp/perf-prof-save.log" 'SAVED: .blood/profile/perf-prof.jsonl' "perf-lab profile save path"
+assert_contains "$tmp/perf-prof-save.log" 'SAVED: ' "perf-lab profile save status"
+assert_contains "$tmp/perf-prof-save.log" '.blood/profile/perf-prof.jsonl' "perf-lab profile save path"
 status=0
 (cd "$tmp/work/perf-lab" && blood profile perflab.streaming_main --alloc --compare perf-prof \
     > "$tmp/perf-prof-compare.log" 2>&1) || status=$?
@@ -1376,9 +1379,9 @@ printf 'ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n'
 assert_exact "$tmp/wordworks-native.test" "$tmp/wordworks-native-test.expected" "wordworks explicit native tests"
 printf 'ok listed=0 picked=8 executed=8 passed=8 failed=0 skipped=0 refused=0\n' > "$tmp/wordworks-vm-test.expected"
 assert_exact "$tmp/wordworks-vm.test" "$tmp/wordworks-vm-test.expected" "wordworks explicit VM tests"
-assert_contains "$tmp/wordworks-test-list.actual" 'wordworks.par_map counts every line in input order (depth 0, Direct) native' "wordworks native test routing"
-assert_contains "$tmp/wordworks-test-list.actual" 'wordworks.virtual time lets a later arm win (depth 0, Direct) vm' "wordworks VM test routing"
-assert_contains "$tmp/tasks-par-map.actual" 'pub fn par_map<T: ?Discard, U>(items: [T], f: |T| -> U from {}) -> Vec<U> needs { Tasks }' "par_map signature"
+assert_contains "$tmp/wordworks-test-list.actual" 'wordworks.par_map counts every line in input order (depth 0, Direct)' "wordworks native test listing"
+assert_contains "$tmp/wordworks-test-list.actual" 'wordworks.virtual time lets a later arm win (depth 0, Direct)' "wordworks VM test listing"
+assert_contains "$tmp/tasks-par-map.actual" 'pub fn std.tasks.par_map<T: ?Discard, U>(items: [T], f: |T| -> U from {}) -> Vec<U> needs { Tasks }' "par_map signature"
 assert_not_contains "$tmp/tasks-par-map.actual" 'Portable' "par_map signature has no Portable bound"
 assert_not_contains "$tmp/tasks-par-map.actual" 'Shareable' "par_map signature has no Shareable bound"
 assert_contains "$tmp/tasks-par-map-docs.actual" '`f` runs on any thread at once, so it captures only what every thread may read' "par_map documented capture rule"
@@ -1387,8 +1390,8 @@ assert_contains "$tmp/tasks-deterministic.actual" 'Pure deterministic seeded sch
 assert_contains "$tmp/tasks-deterministic.actual" 'Natively, forks run inline on the calling thread' "native deterministic Tasks behavior"
 assert_contains "$tmp/tasks-timeout.actual" 'when `d <= 0` (immediately, without running the body)' "immediate timeout behavior"
 assert_contains "$tmp/tasks-timeout.actual" 'deadline cancellation requires a concurrent `Tasks` layer' "timeout scheduler requirement"
-assert_contains "$tmp/sync-channel.actual" 'pub fn Channel.close<T: ?Discard + std.Portable>(ch: Channel<T>)' "channel close signature"
-assert_contains "$tmp/sync-channel.actual" 'pub fn Channel.recv<T: ?Discard + std.Portable>(ch: Channel<T>) -> T fails { ChannelClosed }' "channel receive signature"
+assert_contains "$tmp/sync-channel.actual" 'pub fn std.sync.Channel.close<T: ?Discard + std.Portable>(ch: Channel<T>)' "channel close signature"
+assert_contains "$tmp/sync-channel.actual" 'pub fn std.sync.Channel.recv<T: ?Discard + std.Portable>(ch: Channel<T>) -> T fails { ChannelClosed }' "channel receive signature"
 
 shelfspace="$tmp/work/shelfspace"
 mkdir -p "$shelfspace"
@@ -1408,7 +1411,9 @@ rm -rf "$shelfspace/.blood" "$shelfspace"/*/.blood
         cd shelfdesk
         blood run > "$tmp/shelfspace-default.run"
         blood pkg remove shelfmath --dry-run > "$tmp/shelfspace-remove.actual"
-        blood pkg update shelfmath --dry-run --offline > "$tmp/shelfspace-update-member.actual"
+        status=0
+        blood pkg update shelfmath --dry-run --offline > "$tmp/shelfspace-update-member.actual" 2>&1 || status=$?
+        assert_status "$status" 1 "shelfmath local dependency update refusal"
     )
     blood map --sig > "$tmp/shelfspace-map.actual"
     blood show --sig shelfmath.describe > "$tmp/shelfspace-show.actual"
@@ -1435,19 +1440,19 @@ assert_exact "$tmp/shelfspace-default.run" "$tmp/shelfspace-run.expected" "shelf
 status=0
 (cd "$shelfspace" && blood run > "$tmp/shelfspace-root-run.log" 2>&1) || status=$?
 assert_status "$status" 2 "bare workspace-root blood run"
-printf 'error: workspace.blood is a workspace root without a package.blood; run `blood build` inside a member package or pass an entry (`blood build <entry>`)\n' > "$tmp/shelfspace-root-run.expected"
+printf 'error: workspace.blood is a workspace root without a package.blood; run `blood run` inside a member package or pass an entry (`blood run <entry>`)\n' > "$tmp/shelfspace-root-run.expected"
 assert_exact "$tmp/shelfspace-root-run.log" "$tmp/shelfspace-root-run.expected" "bare workspace-root run diagnostic"
 cat > "$tmp/shelfspace-map.expected" <<'EOF'
 shelfdesk/main.blood:
-  pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }
+  pub fn shelfdesk.main() needs { std.sys.Stdio } fails { std.sys.IoError }
 shelfdesk/report.blood:
-  pub fn report(book_count: u64, books_per_shelf: u64) -> str
+  pub fn shelfdesk.report(book_count: u64, books_per_shelf: u64) -> str
 shelfmath/lib.blood:
-  pub fn describe(book_count: u64, books_per_shelf: u64) -> str
-  pub fn shelves_needed(book_count: u64, books_per_shelf: u64) -> Option<u64>
+  pub fn shelfmath.describe(book_count: u64, books_per_shelf: u64) -> str
+  pub fn shelfmath.shelves_needed(book_count: u64, books_per_shelf: u64) -> Option<u64>
 EOF
 assert_exact "$tmp/shelfspace-map.actual" "$tmp/shelfspace-map.expected" "shelfspace public map"
-printf '1 | pub fn describe(book_count: u64, books_per_shelf: u64) -> str\n' > "$tmp/shelfspace-show.expected"
+printf 'pub fn shelfmath.describe(book_count: u64, books_per_shelf: u64) -> str\n' > "$tmp/shelfspace-show.expected"
 assert_exact "$tmp/shelfspace-show.actual" "$tmp/shelfspace-show.expected" "shelfmath describe signature"
 cat > "$tmp/shelfspace-why.expected" <<'EOF'
 shelfmath 0.1.0
@@ -1469,10 +1474,10 @@ EOF
 assert_exact "$tmp/shelfspace-info.actual" "$tmp/shelfspace-info.expected" "shelfmath package information"
 printf 'pkg (dry-run): would remove shelfmath\n' > "$tmp/shelfspace-remove.expected"
 assert_exact "$tmp/shelfspace-remove.actual" "$tmp/shelfspace-remove.expected" "shelfmath dry-run removal"
-printf 'pkg (dry-run): would update lockfile (0 change(s))\n' > "$tmp/shelfspace-update-member.expected"
-assert_exact "$tmp/shelfspace-update-member.actual" "$tmp/shelfspace-update-member.expected" "shelfmath dry-run member update"
+printf "pkg: cannot update local dependency 'shelfmath' (not tracked in package.lock)\n" > "$tmp/shelfspace-update-member.expected"
+assert_exact "$tmp/shelfspace-update-member.actual" "$tmp/shelfspace-update-member.expected" "shelfmath dry-run member update refusal"
 assert_exact "$shelfspace/shelfdesk/package.blood" examples/shelfspace/shelfdesk/package.blood "dry-run package commands preserve the manifest"
-printf 'pkg (dry-run): would update lockfile (0 change(s))\n' > "$tmp/shelfspace-update.expected"
+printf 'pkg (dry-run): update: unchanged\n' > "$tmp/shelfspace-update.expected"
 assert_exact "$tmp/shelfspace-update.actual" "$tmp/shelfspace-update.expected" "shelfspace dry-run update"
 printf 'pkg: 0 verified dependencies\n' > "$tmp/shelfspace-lock.expected"
 assert_exact "$tmp/shelfspace-lock.actual" "$tmp/shelfspace-lock.expected" "shelfspace local lock"
@@ -1901,15 +1906,15 @@ assert_exact "$tmp/scorecard-sequence.test" "$tmp/scorecard-sequence.expected" "
 assert_exact "$tmp/scorecard-sequence.run" "$tmp/scorecard-run.expected" "sequential scorecard blood run"
 cat > "$tmp/scorecard-list.expected" <<'EOF'
 query-v2 test scope=workspace
-scorecard.band boundaries (depth 0, Direct) native
-scorecard.dbg returns the parsed score (depth 0, Direct) native
-scorecard.valid scores propagate through the test (depth 0, Direct) native
+scorecard.band boundaries (depth 0, Direct)
+scorecard.dbg returns the parsed score (depth 0, Direct)
+scorecard.valid scores propagate through the test (depth 0, Direct)
 ok listed=3 picked=3 executed=0 passed=0 failed=0 skipped=0 refused=0
 EOF
 assert_exact "$tmp/scorecard-list.actual" "$tmp/scorecard-list.expected" "scorecard test listing"
 cat > "$tmp/scorecard-filter-list.expected" <<'EOF'
 query-v2 test scope=workspace
-scorecard.band boundaries (depth 0, Direct) native
+scorecard.band boundaries (depth 0, Direct)
 ok listed=1 picked=1 executed=0 passed=0 failed=0 skipped=0 refused=0
 EOF
 assert_exact "$tmp/scorecard-filter-list.actual" "$tmp/scorecard-filter-list.expected" "scorecard name filtering"
@@ -1918,16 +1923,16 @@ assert_exact "$tmp/scorecard-exact.actual" "$tmp/scorecard-cached.expected" "sco
 assert_exact "$tmp/scorecard-named.actual" "$tmp/scorecard-cached.expected" "scorecard named test rerun"
 cat > "$tmp/scorecard-main-list.expected" <<'EOF'
 query-v2 test scope=local
-scorecard.band boundaries (depth 0, Direct) native
-scorecard.dbg returns the parsed score (depth 1, TransitiveDef) native
-scorecard.valid scores propagate through the test (depth 1, TransitiveDef) native
+scorecard.band boundaries (depth 0, Direct)
+scorecard.dbg returns the parsed score (depth 1, TransitiveDef)
+scorecard.valid scores propagate through the test (depth 1, TransitiveDef)
 ok listed=3 picked=3 executed=0 passed=0 failed=0 skipped=0 refused=0
 EOF
 assert_exact "$tmp/scorecard-main-list.actual" "$tmp/scorecard-main-list.expected" "scorecard source-file selection"
 cat > "$tmp/scorecard-sibling-list.expected" <<'EOF'
 query-v2 test scope=reaching
-scorecard.dbg returns the parsed score (depth 0, Direct) native
-scorecard.valid scores propagate through the test (depth 0, Direct) native
+scorecard.dbg returns the parsed score (depth 0, Direct)
+scorecard.valid scores propagate through the test (depth 0, Direct)
 ok listed=2 picked=2 executed=0 passed=0 failed=0 skipped=0 refused=0
 EOF
 assert_exact "$tmp/scorecard-sibling-list.actual" "$tmp/scorecard-sibling-list.expected" "scorecard sibling-file selection"
@@ -2023,9 +2028,9 @@ cp "$tmp/work/airlock/main_tests.blood" "$airlock/main_tests.blood"
 assert_contains "$tmp/airlock-model-path.test" 'airlock.bug breaks doors custom:both_open after 2 steps' "airlock model violation detail"
 assert_contains "$tmp/airlock-model-path.test" '[Action.OpenOuter, Action.OpenInner]' "airlock shortest model witness"
 assert_contains "$tmp/airlock-model-path.test" 'ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0' "airlock model negative-control summary"
-assert_contains "$tmp/airlock-verify.map" 'pub trait Model<S, A>' "airlock Model inspection"
-assert_contains "$tmp/airlock-verify.map" 'pub fn Spec.try_explore' "airlock try_explore inspection"
-assert_contains "$tmp/airlock-verify.map" 'pub fn check(' "airlock property inspection"
+assert_contains "$tmp/airlock-verify.map" 'pub trait verify.Model<S, A>' "airlock Model inspection"
+assert_contains "$tmp/airlock-verify.map" 'pub fn verify.Spec.try_explore' "airlock try_explore inspection"
+assert_contains "$tmp/airlock-verify.map" 'pub fn verify.check(' "airlock property inspection"
 assert_contains "$tmp/airlock-proof.show" 'Sampled { accepted: u64, rejected: u64, masked: u64 }' "airlock sampled verdict docs"
 assert_contains "$tmp/airlock-proof.show" 'Unknown { reason: UnknownReason, detail: str }' "airlock unknown verdict docs"
 
@@ -2065,14 +2070,14 @@ cp "$tmp/work/profilecard/package.blood" "$tmp/work/profilecard/main.blood" "$pr
     blood show --sig std.meta.derive_json > "$tmp/profilecard-deriver.actual"
 )
 assert_contains "$tmp/profilecard-expanded.actual" 'impl std.Eq for Profile {' "expanded Profile equality implementation"
-assert_contains "$tmp/profilecard-expanded.actual" 'std.Eq.eq(v0.id, v1.id) && std.Eq.eq(v0.name, v1.name) && std.Eq.eq(v0.bio, v1.bio) && std.Eq.eq(v0.tags, v1.tags)' "expanded field-by-field equality"
+assert_contains "$tmp/profilecard-expanded.actual" 'std.Eq.eq(v0.id, v1.id) && std.Eq.eq(v0.name, v1.name) && (std.Eq.eq(v0.bio, v1.bio) && std.Eq.eq(v0.tags, v1.tags))' "expanded field-by-field equality"
 assert_contains "$tmp/profilecard-expanded.actual" 'impl std.Json for Profile {' "expanded Profile JSON implementation"
 assert_contains "$tmp/profilecard-expanded.actual" 'std.json.put(mut v1, mut v2, ",\"displayName\":")' "expanded renamed JSON key"
 assert_contains "$tmp/profilecard-expanded.actual" 'if v0.bio != "" {' "expanded empty-string omission"
 assert_contains "$tmp/profilecard-expanded.actual" 'if std.buf.len(v0.tags.items) > 0 {' "expanded empty-vector omission"
 assert_contains "$tmp/profilecard-expanded.actual" 'impl std.Show for Profile {' "expanded Profile Show implementation"
 assert_contains "$tmp/profilecard-json-trait.actual" '@deriver(std.meta.derive_json, attrs: std.json.Attrs, uses:' "JSON deriver registration"
-printf '1 | pub fn std.meta.derive_json(s: std.meta.Schema) -> std.meta.DerivePlan\n' > "$tmp/profilecard-deriver.expected"
+printf 'pub fn std.meta.derive_json(s: std.meta.Schema) -> std.meta.DerivePlan\n' > "$tmp/profilecard-deriver.expected"
 assert_exact "$tmp/profilecard-deriver.actual" "$tmp/profilecard-deriver.expected" "JSON deriver signature"
 
 sed 's/== "at 35, field tags:/== "at 34, field tags:/' \
@@ -2208,10 +2213,10 @@ example="$tmp/work/getting-started"
 )
 cat > "$tmp/map.expected" <<'EOF'
 main.blood:
-  pub fn greet() -> str
-  pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }
+  pub fn hello.greet() -> str
+  pub fn hello.main() needs { std.sys.Stdio } fails { std.sys.IoError }
 EOF
-printf 'pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }\n' > "$tmp/show.expected"
+printf 'pub fn hello.main() needs { std.sys.Stdio } fails { std.sys.IoError }\n' > "$tmp/show.expected"
 assert_exact "$tmp/map.actual" "$tmp/map.expected" "blood map"
 assert_exact "$tmp/show.actual" "$tmp/show.expected" "blood show"
 
@@ -2292,7 +2297,7 @@ traps="$tmp/common-traps"
 blood new "$traps" --name trap_probe > /dev/null
 (
     cd "$traps"
-    blood toolchain use 0.0.25 > /dev/null
+    blood toolchain use 0.0.28 > /dev/null
 )
 
 trap_refusal() {

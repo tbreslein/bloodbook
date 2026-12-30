@@ -1,6 +1,6 @@
 # Standard Library
 
-This chapter orients you within **Blood v0.0.25**'s standard library. It groups the core types and modules by the problems they solve and calls out ownership, failure, service, and security boundaries. It is not a signature inventory or a catalog of every first-party package.
+This chapter orients you within **Blood v0.0.28**'s standard library. It groups the core types and modules by the problems they solve and calls out ownership, failure, service, and security boundaries. It is not a signature inventory or a catalog of every first-party package.
 
 The [Language Reference](language.md) covers the corresponding syntax and language rules. The Guide's checked programs show complete uses; the pinned tools remain the source for exact current APIs.
 
@@ -77,7 +77,7 @@ The checked [`stockroom`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/m
 | `std.text` | Text search, splitting, joining, conversion, comparison, and display helpers. Strict decoding fails with `Malformed`; `from_utf8_lossy` explicitly replaces malformed subsequences with `U+FFFD`. |
 | `[u8]` / `mut [u8]` | Borrowed raw bytes, with no UTF-8 invariant. Suitable input for code that can read from an array, vector, string, or byte buffer without owning it. |
 | `Vec<u8>` | General owned growable bytes, with the ordinary vector API and byte-specific helpers. |
-| `std.bytes.Bytes` | Dedicated owned output/input buffer with byte views, appends, cursor operations, and ownership-transferring conversions. `std.bytes.Reader` and `Writer` support bounded scanning and endian-aware assembly. |
+| `std.bytes.Bytes` | Dedicated owned output/input buffer with byte views, appends, cursor operations, and ownership-transferring conversions. `std.bytes.Reader` supports bounded scanning; byte-specific `Vec<u8>` pushes build endian-aware buffers. |
 | `std.path` | Pure path manipulation plus filesystem-backed resolution. `OsPath` preserves lossless operating-system path bytes where UTF-8 `str` is not sufficient. |
 
 Treat text validation separately from slicing. A `str` already promises valid UTF-8, so cutting through a scalar value traps. Arbitrary bytes instead need an explicit strict or lossy decoding decision. `std.bytes.validate_utf8` checks without allocating when no new string is required.
@@ -144,7 +144,7 @@ Most portable host interaction goes through `std.sys` services. Helpers declare 
 
 `std.os` is the lower-level companion. It includes raw descriptors, target information, argument/environment helpers, and the `std.os.Libc` extern service. `Libc` is **not** supplied by `Host`; using it requires the package's FFI declaration and crosses a native-code trust boundary. Prefer a `std.sys` service when it expresses the operation, both to keep authority narrow and to permit replacement in tests.
 
-Target support remains part of the contract. For example, v0.0.25 WASI provides `std.sys.Stdio`, not the entire `Host` surface, and `PoolTasks` runs inline on single-threaded `wasm32`. See [Effects and Services](../guide/effects.md), [Packages and Application Structure](../guide/packages.md), and [UI and Platform Targets](../guide/ui-and-targets.md). The checked [`notedesk`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/notedesk/main.blood), [`taskleaf`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/taskleaf/main.blood), and [`targetprobe`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/targetprobe/main.blood) programs exercise service replacement, a complete host workflow, and target-specific builds respectively.
+Target support remains part of the contract. For example, v0.0.28 WASI provides `std.sys.Stdio`, not the entire `Host` surface, and `PoolTasks` runs inline on single-threaded `wasm32`. See [Effects and Services](../guide/effects.md), [Packages and Application Structure](../guide/packages.md), and [UI and Platform Targets](../guide/ui-and-targets.md). The checked [`notedesk`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/notedesk/main.blood), [`taskleaf`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/taskleaf/main.blood), and [`targetprobe`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/targetprobe/main.blood) programs exercise service replacement, a complete host workflow, and target-specific builds respectively.
 
 ## Tasks and synchronization
 
@@ -208,7 +208,7 @@ The same inspection workflow applies after the relevant package is present: `blo
 The library makes several boundaries explicit, but none of them is a blanket production-readiness claim:
 
 - **Hostile collection keys:** ordinary `Map`, `Set`, and `OrderedMap` are unseeded. Choose `SecureMap` deliberately and account for its random-service requirement.
-- **Cryptography and TLS:** v0.0.25 cryptography is early pre-alpha and unaudited, including `std.crypto`, BLAKE3 in `std.hash`, the first-party cryptographic packages, TLS, and dependents such as `jwt`. Do not use them in production. Ordinary `Hash` is a collection hash, not a cryptographic substitute.
+- **Cryptography and TLS:** v0.0.28 cryptography is early pre-alpha and unaudited, including `std.crypto`, BLAKE3 in `std.hash`, the first-party cryptographic packages, TLS, and dependents such as `jwt`. Do not use them in production. Ordinary `Hash` is a collection hash, not a cryptographic substitute.
 - **Native and FFI code:** `std.os.Libc`, C sources, callbacks, and native dependencies cross a trust boundary. Package capability and FFI declarations make authority review visible; they do not sandbox native code from the process's rights.
 - **Service replacement:** `MemFs`, fixed clocks, captured streams, and deterministic schedulers make tests repeatable. Passing those tests does not establish host permissions, durability, timing, networking, or parallel behavior.
 - **Untrusted representations:** validate UTF-8, numeric input, JSON, binary messages, and raw paths at their boundaries. Preserve typed failures and input limits instead of converting every failure into a default.

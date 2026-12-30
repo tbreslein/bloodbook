@@ -2,31 +2,31 @@
 
 Let's install Blood and create a small project together. By the end of this chapter, we'll have checked, tested, run, inspected, and modified that project. We'll also make a test fail on purpose so we can see how Blood helps us find the mistake.
 
-We'll use **Blood v0.0.25** throughout. Blood is early pre-alpha, and its language and tools can change without backward compatibility, so using the same version will make the examples much easier to follow.
+We'll use **Blood v0.0.28** throughout. Blood is early pre-alpha, and its language and tools can change without backward compatibility, so using the same version will make the examples much easier to follow.
 
 ## Installation
 
-Blood v0.0.25 supports macOS 15 or newer on Apple Silicon and Linux on x86-64 or arm64. Linux installations need Clang 16 or newer. See the [versioned platform requirements](https://github.com/anomalyco/blood/blob/v0.0.25/README.md#get-started) for the CPU and C-library details. Windows support is experimental.
+Blood v0.0.28 supports macOS 15 or newer on Apple Silicon and Linux on x86-64 or arm64. Linux installations need Clang 16 or newer. See the [versioned platform requirements](https://github.com/anomalyco/blood/blob/v0.0.28/README.md#get-started) for the CPU and C-library details. Windows support is experimental.
 
-On macOS and Linux, we'll start by downloading the v0.0.25 installer:
+On macOS and Linux, we'll start by downloading the v0.0.28 installer:
 
 ```sh
-curl -fsSLO https://github.com/anomalyco/blood/raw/v0.0.25/tools/install/install.sh
+curl -fsSLO https://github.com/anomalyco/blood/raw/v0.0.28/tools/install/install.sh
 ```
 
 Before running a downloaded script, take a moment to inspect it. Once you're satisfied with what it does, install Blood and put its binaries on your `PATH`:
 
 ```sh
-sh install.sh --version 0.0.25
+sh install.sh --version 0.0.28
 export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ```
 
-The installer verifies the release archive's checksum before installing it. The final command should print a version beginning with `blood 0.0.25`.
+The installer verifies the release archive's checksum before installing it. The final command should print a version beginning with `blood 0.0.28`.
 
 The `export` applies only to your current terminal. If you want `blood` to be available in future terminals, add that line to your shell's startup configuration as well.
 
-For Windows and other installation methods, follow the [v0.0.25 installation instructions](https://github.com/anomalyco/blood/blob/v0.0.25/README.md#get-started).
+For Windows and other installation methods, follow the [v0.0.28 installation instructions](https://github.com/anomalyco/blood/blob/v0.0.28/README.md#get-started).
 
 ## Creating a project
 
@@ -42,10 +42,10 @@ The first command creates a new project. The second moves us into its directory.
 We want this project to keep using the same compiler even when a newer Blood release is available. Pin it to our version now:
 
 ```sh
-blood toolchain use 0.0.25
+blood toolchain use 0.0.28
 ```
 
-If the toolchain isn't installed yet, Blood downloads it when needed unless you've disabled automatic downloads. You can also install it explicitly with `blood toolchain install 0.0.25`.
+If the toolchain isn't installed yet, Blood downloads it when needed unless you've disabled automatic downloads. You can also install it explicitly with `blood toolchain install 0.0.28`.
 
 The generated project has two files we'll work with:
 
@@ -201,8 +201,8 @@ blood map --sig
 
 ```text
 main.blood:
-  pub fn greet() -> str
-  pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }
+  pub fn hello.greet() -> str
+  pub fn hello.main() needs { std.sys.Stdio } fails { std.sys.IoError }
 ```
 
 To look at one definition more closely, use `blood show`:
@@ -212,7 +212,7 @@ blood show --docs hello.main
 ```
 
 ```text
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }
+pub fn hello.main() needs { std.sys.Stdio } fails { std.sys.IoError }
 ```
 
 These commands become more useful as projects grow. They also let us explore Blood's standard library and installed packages without guessing at names or signatures.

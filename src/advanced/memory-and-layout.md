@@ -2,7 +2,7 @@
 
 The ownership chapter established what borrows, moves, and clones mean. Here we'll look at the values those operations manipulate: buffer handles, inline text, heap-owned cells, and padded data layouts. The important distinction is between the **size of a value itself** and the storage that value owns or refers to.
 
-We'll measure representations with `std.mem.size_of` and `std.mem.align_of`, then use ownership experiments to check what those measurements do—and do not—tell us. All numeric results in this chapter come from Blood v0.0.25 on a 64-bit native target. Layout is target-dependent, and Blood is pre-alpha; these are checked facts about the pinned toolchain, not a permanent ABI promise.
+We'll measure representations with `std.mem.size_of` and `std.mem.align_of`, then use ownership experiments to check what those measurements do—and do not—tell us. All numeric results in this chapter come from Blood v0.0.28 on a 64-bit native target. Layout is target-dependent, and Blood is pre-alpha; these are checked facts about the pinned toolchain, not a permanent ABI promise.
 
 ## A small layout laboratory
 
@@ -61,7 +61,7 @@ This handle representation doesn't introduce shared ownership. Ordinary vectors 
 
 ## `Box<T>` is a smaller owning handle
 
-`Box<T>` owns one `T` on the heap. Its v0.0.25 standard-library source is also expressed in terms of a one-item `buf<T>`, but its native representation is specialized: on the 64-bit target measured here, `Box<T>` is an **8-byte handle**.
+`Box<T>` owns one `T` on the heap. Its v0.0.28 standard-library source is also expressed in terms of a one-item `buf<T>`, but its native representation is specialized: on the 64-bit target measured here, `Box<T>` is an **8-byte handle**.
 
 That distinction matters. We can't determine a built-in type's machine layout merely by adding up the fields shown in its Blood source. The representation rules for `Box<T>` produce an 8-byte value, while an ordinary `buf<T>` value is 24 bytes. The box still uniquely owns its contents: moving transfers that owner, and `.clone()` deep-copies the boxed value into a fresh allocation rather than introducing hidden sharing.
 
@@ -115,7 +115,7 @@ It exits with status 101. The output here is abridged to the trap:
 blood trap: heap_budget_exceeded in <std.rt> (expr 0)
 ```
 
-For this v0.0.25 experiment, cloning the 24-byte heap-owned string requests heap storage and violates the zero-allocation budget. The 23-byte and static cases above passed under the same restriction. This is a controlled representation experiment, not an assertion about allocation counts for every possible string constructor, append, capacity, or optimization.
+For this v0.0.28 experiment, cloning the 24-byte heap-owned string requests heap storage and violates the zero-allocation budget. The 23-byte and static cases above passed under the same restriction. This is a controlled representation experiment, not an assertion about allocation counts for every possible string constructor, append, capacity, or optimization.
 
 The ordinary, unrestricted clone still works and creates independent text:
 
@@ -129,7 +129,7 @@ assert duplicate == "abcdefghijklmnopqrstuvwx!"
 
 ## Static and borrowed text are not freed in place
 
-The ownership guide gives two more representation rules for v0.0.25:
+The ownership guide gives two more representation rules for v0.0.28:
 
 - Static text has `cap == 0` and is never freed in place.
 - Borrowed text is never freed in place either.
@@ -142,7 +142,7 @@ A `view str` or byte slice doesn't own or prolong its lender's buffer. Keep the 
 
 ## Recursive enums own headerless cells
 
-A recursive enum needs indirection: a value cannot contain an infinite sequence of progressively larger inline values. Blood permits direct enum recursion by placing recursive payloads in uniquely owned cells. In v0.0.25 these cells are **headerless**: they don't carry a reference-count header, and they aren't shared owners behind the scenes.
+A recursive enum needs indirection: a value cannot contain an infinite sequence of progressively larger inline values. Blood permits direct enum recursion by placing recursive payloads in uniquely owned cells. In v0.0.28 these cells are **headerless**: they don't carry a reference-count header, and they aren't shared owners behind the scenes.
 
 Our expression type has a base case and a recursive case:
 
@@ -237,10 +237,10 @@ It's worth keeping the three kinds of claim separate:
 | Kind | What this chapter establishes |
 | --- | --- |
 | **Checked by the example** | The reported 64-bit sizes and alignments; the two C struct sizes; no-allocation clones for 23-byte owned and long static text; the 24-byte clone trap; independent string cloning; nested expression cloning and evaluation. |
-| **Documented for v0.0.25** | The logical `ptr`/`len`/`cap` buffer representation; inline string threshold; no hidden reference counts or CoW for ordinary owners; static and borrowed cleanup rules; uniquely owned, headerless recursive cells and stackless deep cloning; atomic-RC exceptions. |
+| **Documented for v0.0.28** | The logical `ptr`/`len`/`cap` buffer representation; inline string threshold; no hidden reference counts or CoW for ordinary owners; static and borrowed cleanup rules; uniquely owned, headerless recursive cells and stackless deep cloning; atomic-RC exceptions. |
 | **Not inferred** | Stable layouts on other targets or future versions, a universal size for recursive enums, allocator addresses or reuse, capacity-growth details, foreign calling conventions, or a performance ranking. |
 
-The representation facts come from the pinned [ownership guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/ownership.md) and [bytes guide](https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/bytes.md), the [`Box<T>` source and documentation](https://github.com/anomalyco/blood/blob/v0.0.25/std/mem/box.blood), and the [iterative recursive-cell clone implementation](https://github.com/anomalyco/blood/blob/v0.0.25/compiler/llvm/llvm_type_glue/enums_closures_runtime.blood). Live inspection remains the best way to check a different pinned version:
+The representation facts come from the pinned [ownership guide](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/ownership.md) and [bytes guide](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/bytes.md), the [`Box<T>` source and documentation](https://github.com/anomalyco/blood/blob/v0.0.28/std/mem/box.blood), and the [iterative recursive-cell clone implementation](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/llvm/llvm_type_glue/enums_closures_runtime.blood). Live inspection remains the best way to check a different pinned version:
 
 ```sh
 blood guide ownership

@@ -2,7 +2,7 @@ Package {
     name: "ffilab"
     version: "0.1.0"
     entry: "ffilab.main"
-    toolchain: "0.0.25"
+    toolchain: "0.0.28"
     caps: [.Stdio]
     ffi: Ffi {
         symbols: ["ffilab_sum", "ffilab_each", "ffilab_label_len", "ffilab_fold", "ffilab_checked_sub", "ffilab_maybe_label", "ffilab_checked_u8"]
