@@ -7,4 +7,7 @@ spikes/tyxt-lua/lua54/vendor/
 spikes/tyxt-lua/lua54/build/
 spikes/tyxt-lua/luajit/vendor/
 spikes/tyxt-lua/luajit/build/
-/.opencode
+/.opencode/*
+!/.opencode/skills/
+/.opencode/skills/*
+!/.opencode/skills/blood-version-update/
