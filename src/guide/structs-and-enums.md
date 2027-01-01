@@ -6,12 +6,12 @@ In this chapter, we'll build a small parcel desk. A **struct** will group the fa
 
 ## Creating the package
 
-Create a new package and pin it to Blood v0.0.28:
+Create a new package and pin it to Blood v0.0.30:
 
 ```sh
 blood new parceldesk
 cd parceldesk
-blood toolchain use 0.0.28
+blood toolchain use 0.0.30
 ```
 
 The manifest selects `parceldesk.main` as the entry point:

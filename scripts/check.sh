@@ -49,7 +49,7 @@ mkdir "$tmp/fresh"
 blood new "$tmp/fresh/hello" > /dev/null
 (
     cd "$tmp/fresh/hello"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/hello/package.blood" examples/getting-started/package.blood "generated package.blood"
 assert_exact "$tmp/fresh/hello/main.blood" examples/getting-started/main.blood "generated main.blood"
@@ -57,7 +57,7 @@ assert_exact "$tmp/fresh/hello/main.blood" examples/getting-started/main.blood "
 blood new "$tmp/fresh/fizzbuzz" > /dev/null
 (
     cd "$tmp/fresh/fizzbuzz"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/fizzbuzz/package.blood" examples/fizzbuzz/package.blood "generated fizzbuzz package.blood"
 sed -e 's/^namespace hello$/namespace fizzbuzz/' -e 's/from hello/from fizzbuzz/g' \
@@ -67,7 +67,7 @@ assert_exact "$tmp/fresh/fizzbuzz/main.blood" "$tmp/fizzbuzz-main.expected" "gen
 blood new "$tmp/fresh/numberlab" > /dev/null
 (
     cd "$tmp/fresh/numberlab"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/numberlab/package.blood" examples/numberlab/package.blood "generated numberlab package.blood"
 sed -e 's/^namespace hello$/namespace numberlab/' -e 's/from hello/from numberlab/g' \
@@ -77,7 +77,7 @@ assert_exact "$tmp/fresh/numberlab/main.blood" "$tmp/numberlab-main.expected" "g
 blood new "$tmp/fresh/parceldesk" > /dev/null
 (
     cd "$tmp/fresh/parceldesk"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/parceldesk/package.blood" examples/parceldesk/package.blood "generated parceldesk package.blood"
 sed -e 's/^namespace hello$/namespace parceldesk/' -e 's/from hello/from parceldesk/g' \
@@ -87,7 +87,7 @@ assert_exact "$tmp/fresh/parceldesk/main.blood" "$tmp/parceldesk-main.expected" 
 blood new "$tmp/fresh/stockroom" > /dev/null
 (
     cd "$tmp/fresh/stockroom"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/stockroom/package.blood" examples/stockroom/package.blood "generated stockroom package.blood"
 sed -e 's/^namespace hello$/namespace stockroom/' -e 's/from hello/from stockroom/g' \
@@ -97,7 +97,7 @@ assert_exact "$tmp/fresh/stockroom/main.blood" "$tmp/stockroom-main.expected" "g
 blood new "$tmp/fresh/ferrydesk" > /dev/null
 (
     cd "$tmp/fresh/ferrydesk"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/ferrydesk/package.blood" examples/ferrydesk/package.blood "generated ferrydesk package.blood"
 sed -e 's/^namespace hello$/namespace ferrydesk/' -e 's/from hello/from ferrydesk/g' \
@@ -107,7 +107,7 @@ assert_exact "$tmp/fresh/ferrydesk/main.blood" "$tmp/ferrydesk-main.expected" "g
 blood new "$tmp/fresh/labelpress" > /dev/null
 (
     cd "$tmp/fresh/labelpress"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/labelpress/package.blood" examples/labelpress/package.blood "generated labelpress package.blood"
 sed -e 's/^namespace hello$/namespace labelpress/' -e 's/from hello/from labelpress/g' \
@@ -117,7 +117,7 @@ assert_exact "$tmp/fresh/labelpress/main.blood" "$tmp/labelpress-main.expected" 
 blood new "$tmp/fresh/readinglog" > /dev/null
 (
     cd "$tmp/fresh/readinglog"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/readinglog/package.blood" examples/readinglog/package.blood "generated readinglog package.blood"
 sed -e 's/^namespace hello$/namespace readinglog/' -e 's/from hello/from readinglog/g' \
@@ -127,7 +127,7 @@ assert_exact "$tmp/fresh/readinglog/main.blood" "$tmp/readinglog-main.expected" 
 blood new "$tmp/fresh/scorecard" > /dev/null
 (
     cd "$tmp/fresh/scorecard"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/scorecard/package.blood" examples/scorecard/package.blood "generated scorecard package.blood"
 sed -e 's/^namespace hello$/namespace scorecard/' -e 's/from hello/from scorecard/g' \
@@ -137,7 +137,7 @@ assert_exact "$tmp/fresh/scorecard/main.blood" "$tmp/scorecard-main.expected" "g
 blood new "$tmp/fresh/notedesk" > /dev/null
 (
     cd "$tmp/fresh/notedesk"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/notedesk/package.blood" examples/notedesk/package.blood "generated notedesk package.blood"
 sed -e 's/^namespace hello$/namespace notedesk/' -e 's/from hello/from notedesk/g' \
@@ -147,7 +147,7 @@ assert_exact "$tmp/fresh/notedesk/main.blood" "$tmp/notedesk-main.expected" "gen
 blood new "$tmp/fresh/qualitydesk" > /dev/null
 (
     cd "$tmp/fresh/qualitydesk"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/qualitydesk/package.blood" examples/qualitydesk/package.blood "generated qualitydesk package.blood"
 sed -e 's/^namespace hello$/namespace qualitydesk/' -e 's/from hello/from qualitydesk/g' \
@@ -157,7 +157,7 @@ assert_exact "$tmp/fresh/qualitydesk/main.blood" "$tmp/qualitydesk-main.expected
 blood new "$tmp/fresh/profilecard" > /dev/null
 (
     cd "$tmp/fresh/profilecard"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/profilecard/package.blood" examples/profilecard/package.blood "generated profilecard package.blood"
 sed -e 's/^namespace hello$/namespace profilecard/' -e 's/from hello/from profilecard/g' \
@@ -167,9 +167,9 @@ assert_exact "$tmp/fresh/profilecard/main.blood" "$tmp/profilecard-main.expected
 blood new "$tmp/fresh/taskleaf" > /dev/null
 (
     cd "$tmp/fresh/taskleaf"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
-sed 's/^    toolchain: "0.0.28"$/    toolchain: "0.0.28"\
+sed 's/^    toolchain: "0.0.30"$/    toolchain: "0.0.30"\
     caps: [.Fs, .Env, .Stdio]/' \
     "$tmp/fresh/taskleaf/package.blood" > "$tmp/taskleaf-package.expected"
 assert_exact "$tmp/taskleaf-package.expected" examples/taskleaf/package.blood "generated taskleaf package.blood"
@@ -180,9 +180,9 @@ assert_exact "$tmp/fresh/taskleaf/main.blood" "$tmp/taskleaf-main.expected" "gen
 blood new "$tmp/fresh/wordworks" > /dev/null
 (
     cd "$tmp/fresh/wordworks"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
-sed 's/^    toolchain: "0.0.28"$/    toolchain: "0.0.28"\
+sed 's/^    toolchain: "0.0.30"$/    toolchain: "0.0.30"\
     caps: [.Stdio, .Scheduler]\
     test_caps: [.Scheduler, .Clock]/' \
     "$tmp/fresh/wordworks/package.blood" > "$tmp/wordworks-package.expected"
@@ -194,7 +194,7 @@ assert_exact "$tmp/fresh/wordworks/main.blood" "$tmp/wordworks-main.expected" "g
 blood new "$tmp/fresh/airlock" > /dev/null
 (
     cd "$tmp/fresh/airlock"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
     export BLOOD_PKG_CACHE="$tmp/airlock-template-pkg-cache"
     blood pkg add verify --test > "$tmp/airlock-add.actual"
     blood pkg lock > "$tmp/airlock-template-lock.actual"
@@ -204,7 +204,7 @@ assert_exact "$tmp/fresh/airlock/package.lock" examples/airlock/package.lock "ge
 cat > "$tmp/airlock-add.expected" <<'EOF'
 pkg: added verify
   Dep { name: "verify", source: .Blood }
-  + verify 0.1.0 (c3b7430d145e)
+  + verify 0.1.0 (c28f09053cb2)
 EOF
 assert_exact "$tmp/airlock-add.actual" "$tmp/airlock-add.expected" "airlock dependency addition"
 sed -e 's/^namespace hello$/namespace airlock/' -e 's/from hello/from airlock/g' \
@@ -214,7 +214,7 @@ assert_exact "$tmp/airlock-main.expected" "$tmp/fresh/airlock/main.blood" "gener
 blood new "$tmp/fresh/chapterdesk" > /dev/null
 (
     cd "$tmp/fresh/chapterdesk"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
     export BLOOD_PKG_CACHE="$tmp/chapterdesk-template-pkg-cache"
     status=0
     blood pkg add tui --caps .Env --allow-ffi > "$tmp/chapterdesk-add.actual" 2>&1 || status=$?
@@ -226,7 +226,7 @@ pkg: authority approval required (no files modified)
     grants:   Grant { via: ["tui", "terminal"], source: .Blood, caps: [.Env], allow_ffi: true }
 EOF
 assert_exact "$tmp/chapterdesk-add.actual" "$tmp/chapterdesk-add.expected" "chapterdesk dependency authority output"
-sed 's/^    toolchain: "0.0.28"$/    toolchain: "0.0.28"\
+sed 's/^    toolchain: "0.0.30"$/    toolchain: "0.0.30"\
     ffi: Ffi {}\
     deps: [Dep { name: "terminal", source: .Blood, caps: [.Env], allow_ffi: true }, Dep { name: "ui.tokens", source: .Blood }, Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true }]/' \
     "$tmp/fresh/chapterdesk/package.blood" > "$tmp/chapterdesk-package.expected"
@@ -241,9 +241,9 @@ assert_exact "$tmp/fresh/chapterdesk/package.lock" examples/chapterdesk/package.
 blood new "$tmp/fresh/targetprobe" > /dev/null
 (
     cd "$tmp/fresh/targetprobe"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
-sed 's/^    toolchain: "0.0.28"$/    toolchain: "0.0.28"\
+sed 's/^    toolchain: "0.0.30"$/    toolchain: "0.0.30"\
     caps: [.Stdio, .Scheduler]\
     ffi: Ffi { symbols: ["targetprobe_add"] }/' \
     "$tmp/fresh/targetprobe/package.blood" > "$tmp/targetprobe-package.expected"
@@ -257,7 +257,7 @@ sed 's/^    members: \[\]$/    members: ["shelfdesk", "shelfmath"]/' \
 mv "$tmp/shelfspace-workspace.expected" "$tmp/fresh/shelfspace/workspace.blood"
 (
     cd "$tmp/fresh/shelfspace"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 assert_exact "$tmp/fresh/shelfspace/workspace.blood" examples/shelfspace/workspace.blood "generated shelfspace workspace.blood"
 (
@@ -314,9 +314,10 @@ assert_contains "$tmp/guide-packages.actual" 'Fetched `grants` are ignored and t
 assert_contains "$tmp/guide-packages.actual" '`toolchain: "X.Y.Z"` pins the compiler' "packages-guide toolchain pins"
 assert_contains "$tmp/guide-packages.actual" 'Optional: `grants`, `toolchain` (below), `default` (no effect yet).' "packages-guide workspace fields"
 assert_contains "$tmp/guide-packages.actual" '`default` (no effect yet)' "packages-guide ineffective workspace default"
-assert_contains "$tmp/guide-packages.actual" "Blood's cryptography and TLS are early pre-alpha and unaudited" "packages-guide cryptography warning"
-assert_contains "$tmp/guide-packages.actual" 'BLAKE3 in `std.hash`' "packages-guide BLAKE3 warning"
-assert_contains "$tmp/guide-packages.actual" '`abi`: C, Metal, WGSL and HLSL headers from Blood structs' "packages-guide abi availability and role"
+assert_contains "$tmp/guide-packages.actual" 'Crypto and TLS:** No default backend.' "packages-guide backend selection"
+assert_contains "$tmp/guide-packages.actual" 'for tests (unaudited, along with `std.crypto`, BLAKE3' "packages-guide cryptography and BLAKE3 warning"
+blood pkg show abi > "$tmp/pkg-abi.actual"
+assert_contains "$tmp/pkg-abi.actual" 'abi  [pure]  C, Metal, WGSL and HLSL headers from Blood structs' "abi availability and role"
 
 blood guide ui > "$tmp/guide-ui.actual"
 assert_contains "$tmp/guide-ui.actual" '`pkg/tui` gives retained-frame terminal UIs' "ui-guide terminal toolkit"
@@ -535,7 +536,7 @@ printf 'ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0\n'
 blood new "$tmp/fresh/language-reference" --name language_reference > /dev/null
 (
     cd "$tmp/fresh/language-reference"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
     cat > main.blood <<'EOF'
 namespace language_reference
 
@@ -857,9 +858,9 @@ cat > "$tmp/airlock-run.expected" <<'EOF'
 2 + 1: rejected
 EOF
 assert_exact "$tmp/airlock.run" "$tmp/airlock-run.expected" "airlock blood run"
-assert_contains "$tmp/work/airlock/package.lock" 'ref: "refs/tags/v0.0.28"' "airlock dependency tag lock"
-assert_contains "$tmp/work/airlock/package.lock" 'commit: "c3b7430d145ebedb7248e0b92a86780d14c8c211"' "airlock dependency commit lock"
-assert_contains "$tmp/work/airlock/package.lock" 'hash: "blake3:11a28cbf2cb3c2915410378eaa02fb52e521b58189988a679ef5468294e0ca1f"' "airlock dependency content lock"
+assert_contains "$tmp/work/airlock/package.lock" 'ref: "refs/tags/v0.0.30"' "airlock dependency tag lock"
+assert_contains "$tmp/work/airlock/package.lock" 'commit: "c28f09053cb2fdabfd3bd6ee6aa8222ad3614309"' "airlock dependency commit lock"
+assert_contains "$tmp/work/airlock/package.lock" 'hash: "blake3:1d51e4a7b07146efa5da59b147a654fb5365c3b8f05d533f193259522ed531b1"' "airlock dependency content lock"
 
 assert_exact "$tmp/chapterdesk.check" "$tmp/check.expected" "chapterdesk blood check"
 assert_exact "$tmp/chapterdesk.lint" "$tmp/lint.expected" "chapterdesk blood lint"
@@ -873,9 +874,9 @@ pkg: 6 verified dependencies
 EOF
 assert_exact "$tmp/chapterdesk.fetch" "$tmp/chapterdesk-fetch.expected" "chapterdesk fresh-cache dependency fetch"
 assert_exact "$tmp/chapterdesk-template-lock.actual" "$tmp/chapterdesk-fetch.expected" "chapterdesk generated dependency lock"
-assert_contains "$tmp/work/chapterdesk/package.lock" 'ref: "refs/tags/v0.0.28"' "chapterdesk dependency tag lock"
-assert_contains "$tmp/work/chapterdesk/package.lock" 'commit: "c3b7430d145ebedb7248e0b92a86780d14c8c211"' "chapterdesk dependency commit lock"
-assert_contains "$tmp/work/chapterdesk/package.lock" 'hash: "blake3:6aa98a9436cde26da3e232922aa6fe751bc55a1d076d26cc58870913879ba3a3"' "chapterdesk tui content lock"
+assert_contains "$tmp/work/chapterdesk/package.lock" 'ref: "refs/tags/v0.0.30"' "chapterdesk dependency tag lock"
+assert_contains "$tmp/work/chapterdesk/package.lock" 'commit: "c28f09053cb2fdabfd3bd6ee6aa8222ad3614309"' "chapterdesk dependency commit lock"
+assert_contains "$tmp/work/chapterdesk/package.lock" 'hash: "blake3:91828283fe58f8bd39113e99139fde31fc95496202729cff73b7289c25ff2907"' "chapterdesk tui content lock"
 
 assert_exact "$tmp/targetprobe.check" "$tmp/check.expected" "targetprobe blood check"
 assert_exact "$tmp/targetprobe.lint" "$tmp/lint.expected" "targetprobe blood lint"
@@ -2076,7 +2077,10 @@ assert_contains "$tmp/profilecard-expanded.actual" 'std.json.put(mut v1, mut v2,
 assert_contains "$tmp/profilecard-expanded.actual" 'if v0.bio != "" {' "expanded empty-string omission"
 assert_contains "$tmp/profilecard-expanded.actual" 'if std.buf.len(v0.tags.items) > 0 {' "expanded empty-vector omission"
 assert_contains "$tmp/profilecard-expanded.actual" 'impl std.Show for Profile {' "expanded Profile Show implementation"
-assert_contains "$tmp/profilecard-json-trait.actual" '@deriver(std.meta.derive_json, attrs: std.json.Attrs, uses:' "JSON deriver registration"
+assert_contains "$tmp/profilecard-json-trait.actual" '@deriver(' "JSON deriver registration"
+assert_contains "$tmp/profilecard-json-trait.actual" 'std.meta.derive_json,' "JSON deriver function"
+assert_contains "$tmp/profilecard-json-trait.actual" 'attrs: std.json.Attrs,' "JSON deriver attributes"
+assert_contains "$tmp/profilecard-json-trait.actual" 'uses: [' "JSON deriver dependencies"
 printf 'pub fn std.meta.derive_json(s: std.meta.Schema) -> std.meta.DerivePlan\n' > "$tmp/profilecard-deriver.expected"
 assert_exact "$tmp/profilecard-deriver.actual" "$tmp/profilecard-deriver.expected" "JSON deriver signature"
 
@@ -2297,7 +2301,7 @@ traps="$tmp/common-traps"
 blood new "$traps" --name trap_probe > /dev/null
 (
     cd "$traps"
-    blood toolchain use 0.0.28 > /dev/null
+    blood toolchain use 0.0.30 > /dev/null
 )
 
 trap_refusal() {

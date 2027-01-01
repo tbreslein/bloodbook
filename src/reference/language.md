@@ -1,6 +1,6 @@
 # Language Reference
 
-This chapter is a lookup-oriented map of **Blood v0.0.28**. It is independent documentation, not a normative language specification or a stability promise. Blood is pre-alpha, and several rules below are explicitly current behavior rather than permanent guarantees.
+This chapter is a lookup-oriented map of **Blood v0.0.30**. It is independent documentation, not a normative language specification or a stability promise. Blood is pre-alpha, and several rules below are explicitly current behavior rather than permanent guarantees.
 
 The Guide teaches these ideas in sequence; this chapter keeps their forms and boundaries together. For exact standard-library signatures, inspect the pinned toolchain instead of treating this chapter as an API inventory. Short snippets are local-body or declaration fragments unless they form a complete test; the checked packages at the end and focused probes in `scripts/check.sh` cover complete forms.
 
@@ -29,13 +29,15 @@ Blood has no `use` or `import` declaration. Write a qualified name such as `shel
 
 Only `//` and `///` comments are accepted. `///` above a definition is its documentation and can be inspected with `blood show --docs`; `/* ... */` is refused. Ordinary statements normally omit semicolons. Required operation signatures in traits and services end in `;`.
 
-### Visibility in v0.0.28
+### Visibility in v0.0.30
 
 | Form | Current meaning |
 | --- | --- |
 | `pub` | Exports an item or field to other packages. |
 | `priv` | Hides an item or field from other packages. |
-| No visibility marker | Bare top-level items are public in v0.0.28. Write `pub` or `priv` explicitly so the intended boundary is clear. |
+| No visibility marker | Ordinary top-level definitions are public in v0.0.30. Write `pub` or `priv` explicitly on those definitions. |
+
+Leave visibility off `impl` methods and `layer` operations. Blood rejects `pub impl` and rejects `priv impl` when the implementation head is entirely public. An implementation that mentions a private declaration in its head or bounds is hidden from other packages.
 
 A private free function can be called by short name from sibling files in the same package and namespace. A private method stays in its defining file. For a private struct field, plain reads are permitted within the declaring package, but construction, struct update, destructuring, mutation, and mutable borrows belong at the type's home. Declaring the same namespace in another package does not make that package the type's home.
 
@@ -202,12 +204,12 @@ Neither row subsumes the other. A function can fail without using a service, and
 | `fail Error { ... }` or `fail .Variant { ... }` | Leave the current function with a declared failure. Leading-dot construction uses an unambiguous failure type from the signature. |
 | `call()?` | Yield the successful value or propagate the failure. The caller must handle it or declare it. |
 | `call() ?? fallback` | Yield the successful value or discard the failure and use `fallback`. It also supplies a fallback for `.None`. |
-| `try call()` | Convert one failure type into an ordinary `Result<T, E>` value. |
+| `try call()` | Convert one failure type into `Result<T, E>`. With an expected type of `Option<T>`, map one or more concrete failure types to `.None`. |
 | `try { ... } catch { ... }` | Run a success path, handle selected failures by pattern, and repropagate the rest when needed. |
 
 On an `Option`- or `Result`-shaped expression, `?` can also early-return `.None` or `.Err(error)` when the enclosing function returns that enum. Tests infer their failure rows, so a test may use `?` without writing `fails`.
 
-A `catch` must cover every failure or end with a fallback such as `_ => ?` or `_ => value`. `|` joins alternative patterns. In v0.0.28, an enum error's variant must be qualified in a catch arm, as in `BookingError.UnknownDeck { .. }`; do not assume the leading-dot shorthand from an ordinary `match` applies there. Direct `try` conversion without `catch` handles one error type in this version.
+A `catch` must cover every failure or end with a fallback such as `_ => ?` or `_ => value`. `|` joins alternative patterns. In v0.0.30, an enum error's variant must be qualified in a catch arm, as in `BookingError.UnknownDeck { .. }`; do not assume the leading-dot shorthand from an ordinary `match` applies there.
 
 ### Recoverable failure is not a trap
 
@@ -226,7 +228,7 @@ Default integer overflow checks remain enabled in development and release builds
 
 Floating-point `*` and `+` are never fused: `a * b + c` rounds twice. Call `std.f32.fma` or `std.f64.fma` when the expression needs a single rounding.
 
-In v0.0.28, a built program exits with status 101 on a trap and status 1 on an uncaught declared failure. A native test run reports either as a failed test with status 1. Traps skip deferred cleanup; structured failure propagation does not. These exit codes and cleanup details are pinned-version behavior, not a cross-version API promise.
+In v0.0.30, a built program exits with status 101 on a trap and status 1 on an uncaught declared failure. A native test run reports either as a failed test with status 1. Traps skip deferred cleanup; structured failure propagation does not. These exit codes and cleanup details are pinned-version behavior, not a cross-version API promise.
 
 See [Failures and Error Handling](../guide/failures.md) for recovery boundaries and `blood guide traps` for the current trap inventory.
 
@@ -318,7 +320,7 @@ let .Some(value) = optional else {
 }
 ```
 
-For an owned value whose payload should be consumed, `match move value { ... }` makes that ownership transfer explicit. Blood v0.0.28 has no range or slice patterns; use ordinary comparisons, guards, or explicit slicing logic instead.
+For an owned value whose payload should be consumed, `match move value { ... }` makes that ownership transfer explicit. Blood v0.0.30 has no range or slice patterns; use ordinary comparisons, guards, or explicit slicing logic instead.
 
 ## Generics, traits, and refinement types
 
@@ -352,7 +354,7 @@ A bound such as `<T: Acceptable>` makes the trait's operations available in gene
 
 `==` and `!=` dispatch through `std.Eq`; `<`, `<=`, `>`, and `>=` dispatch through `std.Ord`. These are Blood's only operator traits. Arithmetic and bitwise operators remain built in and are not overloadable.
 
-There are **no trait objects in v0.0.28**: the compiler rejects `dyn Trait`. Use a generic parameter with a trait bound, a closed enum of alternatives, or a service with replaceable layers, depending on whether the variation belongs in a type, data model, or runtime environment.
+There are **no trait objects in v0.0.30**: the compiler rejects `dyn Trait`. Use a generic parameter with a trait bound, a closed enum of alternatives, or a service with replaceable layers, depending on whether the variation belongs in a type, data model, or runtime environment.
 
 ### Refined types
 
@@ -364,7 +366,7 @@ pub type Percent = u64 where self <= 100
 
 `Percent.check(raw)` returns `Option<Percent>` for runtime validation. Direct construction such as `Percent(raw)` requires the invariant and traps if it is violated. A simple invalid literal may instead be rejected statically as `contract_violation_static`.
 
-Widening a refined value to its base type does not recheck it. Narrowing a base value requires proof or a checked constructor. A refined type does not automatically inherit the base type's trait implementations, and `@derive` is not supported directly on a refined `type` in v0.0.28; write the required implementations explicitly.
+Widening a refined value to its base type does not recheck it. Narrowing a base value requires proof or a checked constructor. A refined type does not automatically inherit the base type's trait implementations, and `@derive` is not supported directly on a refined `type` in v0.0.30; write the required implementations explicitly.
 
 See [Generics, Traits, and Refinement Types](../guide/generics-and-refinements.md) for the distinction between Boolean validation, type invariants, and function contracts.
 
@@ -412,7 +414,7 @@ pub fn owned_tag(entry: str) -> str {
 
 ### Linear cleanup and structured exits
 
-`defer action` registers cleanup for ordinary block fallthrough, `return`, `?`, `fail`, `break`, and `continue`. Multiple deferred actions run in reverse registration order. `errdefer action` runs only on failure and cannot itself fail. Traps skip deferred actions in v0.0.28.
+`defer action` registers cleanup for ordinary block fallthrough, `return`, `?`, `fail`, `break`, and `continue`. Multiple deferred actions run in reverse registration order. `errdefer action` runs only on failure and cannot itself fail. Traps skip deferred actions in v0.0.30.
 
 Linear values make consumption mandatory rather than optional; dropping them is not a substitute for their consuming release operation. Generic code that accepts them uses `?Discard` and must return or consume each value on every path. See [Ownership and Views](../guide/ownership.md) and [Structured Concurrency](../guide/concurrency.md) for checked ownership and cleanup examples.
 
@@ -448,7 +450,7 @@ Service operations are signatures ending in `;`; layer operations provide bodies
 
 A `provide { LayerA, LayerB } { ... }` block selects implementations for a lexical body. Roots such as `main` and tests normally choose providers there, while helpers declare their requirements with `needs`. A root does not repeat services it provides itself in its own `needs` row. Root providers do not let a helper omit its own declaration.
 
-Write a single-service layer bare in the provider list; `Service = Layer` is available when disambiguation is needed. Within one `provide`, layer dependencies are ordered for construction, and stateful layers are dropped in reverse construction order. A service may name a `default` layer that a suitable `main` can construct automatically. In v0.0.28 this automatic path is limited to defaults without parameters, failing setup, or layer setup and cleanup steps; tests select their implementations explicitly with `provide`.
+Write a single-service layer bare in the provider list; `Service = Layer` is available when disambiguation is needed. Within one `provide`, layer dependencies are ordered for construction, and stateful layers are dropped in reverse construction order. A service may name a `default` layer that a suitable `main` can construct automatically. In v0.0.30 this automatic path is limited to defaults without parameters, failing setup, or layer setup and cleanup steps; tests select their implementations explicitly with `provide`.
 
 Missing authority or a missing provider is a compile-time wiring error, not a recoverable failure. Package `caps` separately limit which providers a package may select. See [Effects and Services](../guide/effects.md) for live and replacement layers and [Packages and Application Structure](../guide/packages.md) for the capability boundary.
 

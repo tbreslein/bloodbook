@@ -6,12 +6,12 @@ Our example is a small profile card. It will compare and print `Profile` values,
 
 ## Create the profile package
 
-Create a package and pin it to Blood v0.0.28:
+Create a package and pin it to Blood v0.0.30:
 
 ```sh
 blood new profilecard
 cd profilecard
-blood toolchain use 0.0.28
+blood toolchain use 0.0.30
 ```
 
 The generated manifest needs no extra dependency for JSON:
@@ -240,7 +240,11 @@ The expansion also contains `Show` and the JSON decoding functions. There's no r
 For traits such as `Eq`, `Show`, and `std.Json`, the connection between a trait and its generator is explicit in the standard library. `blood show std.Json` includes this registration; the `uses` list is abridged here:
 
 ```blood
-@deriver(std.meta.derive_json, attrs: std.json.Attrs, uses: [...])
+@deriver(
+    std.meta.derive_json,
+    attrs: std.json.Attrs,
+    uses: [...],
+)
 pub trait std.Json {
     // ...
 }
@@ -292,5 +296,5 @@ We now have a practical boundary between two representations. Blood code works w
 
 1. Remove `@std.Json(omit_empty)` from only `bio`. Predict the new encoding of the empty Ada profile and which exact-string assertion fails. Make the test match the new intended format, then decode the new JSON and check that it still round trips.
 2. Change the rename from `displayName` to `title`. Update both successful fixtures and the malformed-input fixture. If you leave `displayName` in the malformed object, which failure do you see instead of the `tags` type error, and why?
-3. Run `blood show --expanded profilecard.Profile` and locate the decoder's checks for duplicate and missing fields. Compare those paths with the shorter encoder. Which field mask bits correspond to `id` and `displayName` in this v0.0.28 expansion?
+3. Run `blood show --expanded profilecard.Profile` and locate the decoder's checks for duplicate and missing fields. Compare those paths with the shorter encoder. Which field mask bits correspond to `id` and `displayName` in this v0.0.30 expansion?
 4. Add an optional `website: str` field with `omit_empty`. Add one empty and one nonempty round-trip case, then inspect the expansion to confirm the new conditional write.

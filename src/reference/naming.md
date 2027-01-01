@@ -124,7 +124,7 @@ Changing `RequestOptions` to the abbreviated name below produces a real finding:
 + pub struct RequestOpts {
 ```
 
-The exact Blood v0.0.28 output is:
+The exact Blood v0.0.30 output is:
 
 ```text
 main.blood:3:1: advice lint[banned_knob_name] (namingguide.RequestOpts): public struct `namingguide.RequestOpts` ends with `Opts`; spell out `Options` | fix: rename `namingguide.RequestOpts` to end with `Options` instead of `Opts`

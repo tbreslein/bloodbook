@@ -201,7 +201,7 @@ The checks have a cost and a purpose. The language does not expose an `unsafe` b
 - Keep runtime lane indices below the vector width; `lane` traps on out-of-range indices instead of reading neighboring storage.
 - Measure before optimizing. The [Performance](../performance/measurement.md) chapters take up workloads, profiles, and comparisons; a longer vector or one more instruction is not automatically a win.
 
-The SIMD rules and API here come from the pinned [`std.simd` source](https://github.com/anomalyco/blood/blob/v0.0.28/std/simd.blood), its [differential and boundary tests](https://github.com/anomalyco/blood/blob/v0.0.28/std/simd_tests.blood), and the [LLVM SIMD codegen tests](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/llvm/llvm_simd_tests.blood). The live commands remain the quickest check for a pinned toolchain:
+The SIMD rules and API here come from the pinned [`std.simd` source](https://github.com/anomalyco/blood/blob/v0.0.30/std/simd.blood), its [differential and boundary tests](https://github.com/anomalyco/blood/blob/v0.0.30/std/simd_tests.blood), and the [LLVM SIMD codegen tests](https://github.com/anomalyco/blood/blob/v0.0.30/compiler/llvm/llvm_simd_tests.blood). The live commands remain the quickest check for a pinned toolchain:
 
 ```sh
 blood guide perf

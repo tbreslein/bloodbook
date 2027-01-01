@@ -122,7 +122,7 @@ blood profile -h
 blood guide perf
 ```
 
-The measurement primitives and benchmark harness are implemented in the pinned [`std.perf` source](https://github.com/anomalyco/blood/blob/v0.0.28/std/perf.blood) and exercised by its [tests](https://github.com/anomalyco/blood/blob/v0.0.28/std/perf_tests.blood).
+The measurement primitives and benchmark harness are implemented in the pinned [`std.perf` source](https://github.com/anomalyco/blood/blob/v0.0.30/std/perf.blood) and exercised by its [tests](https://github.com/anomalyco/blood/blob/v0.0.30/std/perf_tests.blood).
 
 ## Exercises
 

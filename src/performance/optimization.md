@@ -129,7 +129,7 @@ Keep the conclusion scoped to the evidence:
 
 The same tools and benchmark suite can now be reused for the next controlled experiment: change one condition, run the tests and the same measurement, and keep or reject the change based on evidence. `blood guide perf` lists the current profiling, benchmarking, budget, and build options for the pinned toolchain.
 
-The commands and rules here come from `blood guide perf`, the pinned [`std.perf` source](https://github.com/anomalyco/blood/blob/v0.0.28/std/perf.blood), and its [tests](https://github.com/anomalyco/blood/blob/v0.0.28/std/perf_tests.blood). The checked source for this case study is [`examples/perf-lab/main.blood`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/perf-lab/main.blood).
+The commands and rules here come from `blood guide perf`, the pinned [`std.perf` source](https://github.com/anomalyco/blood/blob/v0.0.30/std/perf.blood), and its [tests](https://github.com/anomalyco/blood/blob/v0.0.30/std/perf_tests.blood). The checked source for this case study is [`examples/perf-lab/main.blood`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/perf-lab/main.blood).
 
 ## Exercises
 

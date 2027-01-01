@@ -2,5 +2,5 @@ Package {
     name: "layoutlab"
     version: "0.1.0"
     entry: "layoutlab.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }

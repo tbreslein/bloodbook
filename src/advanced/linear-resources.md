@@ -6,7 +6,7 @@ We'll use a deterministic `Ticket` resource and an event log to make that obliga
 
 ## An owner that cannot be forgotten
 
-The example package is pinned to Blood v0.0.28 and allows standard output for its small program:
+The example package is pinned to Blood v0.0.30 and allows standard output for its small program:
 
 ```blood
 {{#include ../../examples/linear-resources/package.blood}}
@@ -150,7 +150,7 @@ Loop control exits the iteration body, so it runs that body's action. It does no
 
 ### Traps are different
 
-A trap is not a structured exit in v0.0.28. **Traps skip both `defer` and `errdefer`.** Do not use a trapping operation as a substitute for a failure path when cleanup matters, and do not describe deferred cleanup as a trap-safety guarantee. [Common Traps and Current Gaps](../reference/traps.md#runtime-traps-and-conversion-surprises) holds the canonical checked trap experiment, including its status and missing cleanup markers.
+A trap is not a structured exit in v0.0.30. **Traps skip both `defer` and `errdefer`.** Do not use a trapping operation as a substitute for a failure path when cleanup matters, and do not describe deferred cleanup as a trap-safety guarantee. [Common Traps and Current Gaps](../reference/traps.md#runtime-traps-and-conversion-surprises) holds the canonical checked trap experiment, including its status and missing cleanup markers.
 
 ## Cleanup failures and action restrictions
 
@@ -170,7 +170,7 @@ The catch arms map `ReleaseFailed { id: 13 }` to the assertion value 213 by addi
 There are two related restrictions:
 
 - A `return`, `break`, `continue`, or early-returning `?` cannot jump out of an arbitrary deferred action block. The `?` immediately applied to the deferred call above is the supported way to propagate a cleanup failure on normal exit; it is not permission to exit from inside a larger action block.
-- If a function returns another linear value, a fallible deferred action must handle its cleanup error locally. Otherwise the failing action can cancel the return transfer, and v0.0.28 rejects the result with `linear_not_consumed`. Catching and deliberately handling the cleanup error inside the action makes the transfer well-defined.
+- If a function returns another linear value, a fallible deferred action must handle its cleanup error locally. Otherwise the failing action can cancel the return transfer, and v0.0.30 rejects the result with `linear_not_consumed`. Catching and deliberately handling the cleanup error inside the action makes the transfer well-defined.
 
 For example, this function is refused:
 
@@ -215,7 +215,7 @@ if slot is .Some(ticket) {
 
 The test then uses `std.mem.take(mut slot)` and `match move` on the returned option to release the payload. Writing `move` on the scrutinee is what lets the pattern transfer the ticket rather than borrow it.
 
-For a freshly returned option, v0.0.28 also accepts a consuming `let`-else pattern:
+For a freshly returned option, v0.0.30 also accepts a consuming `let`-else pattern:
 
 ```blood
 let .Some(ticket) = optional_ticket(mut events, present) else { return }
@@ -257,7 +257,7 @@ The example uses the vector operations whose documentation explicitly covers pos
 
 For direct linear elements, replace an occupied slot with `std.mem.replace(mut values[i], move replacement)` and consume the returned old value. `Vec.replace<T: Storable>` lacks the `?Discard` relaxation required by direct linear elements, so the direct `std.mem.replace` form is the appropriate operation here.
 
-The `*_linear` spellings document intent; in v0.0.28 they forward to the ordinary vector operations, whose relevant type parameters also accept `?Discard`. They do not create a second vector representation or an automatic cleanup loop.
+The `*_linear` spellings document intent; in v0.0.30 they forward to the ordinary vector operations, whose relevant type parameters also accept `?Discard`. They do not create a second vector representation or an automatic cleanup loop.
 
 One subtle consequence appears in the example's pop and take code. This would not be sufficient:
 
@@ -331,7 +331,7 @@ The printed release appears after `work` because the inner block has exited. The
 
 To reproduce the central ownership failure, append the forgotten-ticket test and require the `linear_not_consumed` refusal. Restore the original `main.blood` and rerun the passing checks before trying another cleanup experiment. Do not expect the ordinary test command to pass while an intentional compile failure is present. `scripts/check.sh` performs these steps on fresh copies.
 
-The rules and APIs in this chapter come from the pinned [ownership guide](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/ownership.md), [effects guide](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/effects.md), [`std.mem`](https://github.com/anomalyco/blood/blob/v0.0.28/std/mem.blood) and [`Vec` sources](https://github.com/anomalyco/blood/blob/v0.0.28/std/vec.blood), and [VM/native cleanup tests](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/eval/vm_native_cleanup_tests.blood). For another pinned toolchain, inspect the live contracts rather than relying on remembered names:
+The rules and APIs in this chapter come from the pinned [ownership guide](https://github.com/anomalyco/blood/blob/v0.0.30/docs/guide/ownership.md), [effects guide](https://github.com/anomalyco/blood/blob/v0.0.30/docs/guide/effects.md), [`std.mem`](https://github.com/anomalyco/blood/blob/v0.0.30/std/mem.blood) and [`Vec` sources](https://github.com/anomalyco/blood/blob/v0.0.30/std/vec.blood), and [VM/native cleanup tests](https://github.com/anomalyco/blood/blob/v0.0.30/compiler/eval/vm_native_cleanup_tests.blood). For another pinned toolchain, inspect the live contracts rather than relying on remembered names:
 
 ```sh
 blood guide ownership

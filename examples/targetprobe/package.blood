@@ -2,7 +2,7 @@ Package {
     name: "targetprobe"
     version: "0.1.0"
     entry: "targetprobe.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
     caps: [.Stdio, .Scheduler]
     ffi: Ffi { symbols: ["targetprobe_add"] }
 }

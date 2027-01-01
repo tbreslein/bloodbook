@@ -2,5 +2,5 @@ Package {
     name: "scorecard"
     version: "0.1.0"
     entry: "scorecard.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }

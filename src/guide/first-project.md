@@ -22,7 +22,7 @@ Let's create a new package and pin it to the same Blood version we used in Getti
 ```sh
 blood new fizzbuzz
 cd fizzbuzz
-blood toolchain use 0.0.28
+blood toolchain use 0.0.30
 ```
 
 The package manifest now names our new project and its entry point:

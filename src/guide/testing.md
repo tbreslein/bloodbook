@@ -6,12 +6,12 @@ We'll build a small scorecard with one inline test and two tests in a sibling te
 
 ## Creating the package
 
-Create a new package and pin it to Blood v0.0.28:
+Create a new package and pin it to Blood v0.0.30:
 
 ```sh
 blood new scorecard
 cd scorecard
-blood toolchain use 0.0.28
+blood toolchain use 0.0.30
 ```
 
 The manifest selects `scorecard.main` as the entry point:

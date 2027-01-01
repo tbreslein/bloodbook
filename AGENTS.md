@@ -1,13 +1,13 @@
 # The Blood Book
 
-This repository contains documentation, not an implementation of Blood. The current target is **Blood v0.0.28**.
+This repository contains documentation, not an implementation of Blood. The current target is **Blood v0.0.30**.
 
 Read `PLAN.md` before changing scope or chapter structure and `CONTRIBUTING.md` before editing examples or prose.
 
 ## Non-negotiable rules
 
 - Never invent Blood syntax, APIs, diagnostics, or behavior. Check the pinned `blood guide`, `blood map`, `blood show`, command help, or a focused experiment.
-- Use the website and upstream development branch for priorities, not v0.0.28 syntax.
+- Use the website and upstream development branch for priorities, not v0.0.30 syntax.
 - Complete programs live under `examples/` and are included in Markdown. Keep their manifests pinned to the book's Blood version.
 - A successful `mdbook build` does not verify Blood code or shell output.
 - Run `./scripts/check.sh` after changing examples, commands, links, the outline, or chapter content.

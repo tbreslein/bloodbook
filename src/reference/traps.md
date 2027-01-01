@@ -1,6 +1,6 @@
 # Common Traps and Current Gaps
 
-This chapter is a symptom-first catalog for **Blood v0.0.28**. It separates three situations that need different responses: the compiler refuses a definition, an operation traps at runtime, or the current language has no requested feature. Blood is pre-alpha, so these are pinned-version observations rather than permanent language promises.
+This chapter is a symptom-first catalog for **Blood v0.0.30**. It separates three situations that need different responses: the compiler refuses a definition, an operation traps at runtime, or the current language has no requested feature. Blood is pre-alpha, so these are pinned-version observations rather than permanent language promises.
 
 Start with the first diagnostic; later errors can be consequences of it. `blood guide traps` is the compact card, while `blood check` checks the whole package rather than only definitions reached by a test. The companion packages contain passing code; [`scripts/check.sh`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/scripts/check.sh) derives deliberate mistakes from them and adds focused probes for the behavior summarized here.
 
@@ -8,7 +8,7 @@ Start with the first diagnostic; later errors can be consequences of it. `blood 
 | --- | --- | --- |
 | **Compile-time refusal** | No definition runs. The diagnostic may come from loading, checking, or ownership analysis. | Fix the named rule or declaration; do not turn it into runtime input handling. |
 | **Runtime trap** | An operation's requirements were violated. `try` and `catch` handle declared failures, not traps. | Validate at the boundary, establish the invariant, or choose an operation with a recoverable result. |
-| **Current gap** | The requested spelling, API, or guarantee does not exist in v0.0.28. | Use the current form below rather than searching for a hidden compatibility feature. |
+| **Current gap** | The requested spelling, API, or guarantee does not exist in v0.0.30. | Use the current form below rather than searching for a hidden compatibility feature. |
 
 [Failures and Error Handling](../guide/failures.md) explains recoverable `fails`, `?`, `??`, and `catch`. The [Language Reference](language.md#typed-failures-and-traps) gives the full distinction between those failures and traps.
 
@@ -57,11 +57,11 @@ The `notedesk-undeclared`, `notedesk-unprovided`, and `qualitydesk-literal` scri
 
 ## Silent pattern binding
 
-A braced field shorthand compiles as a binding rather than a refusal: in v0.0.28, `{ CONST }` in a struct or variant pattern always binds a local named `CONST`, even when a constant or unit variant has that name. Write `{ CONST: CONST }` when you mean to match the existing constant, or use a lowercase binding name. See [Patterns](language.md#patterns).
+A braced field shorthand compiles as a binding rather than a refusal: in v0.0.30, `{ CONST }` in a struct or variant pattern always binds a local named `CONST`, even when a constant or unit variant has that name. Write `{ CONST: CONST }` when you mean to match the existing constant, or use a lowercase binding name. See [Patterns](language.md#patterns).
 
 ## Runtime traps and conversion surprises
 
-A trap stops the current execution path. In v0.0.28, a built program exits **101** on a trap and **1** on an uncaught declared failure; a native test reports either as a failed test with status 1. These are current command-line behaviors, not a stable cross-version API.
+A trap stops the current execution path. In v0.0.30, a built program exits **101** on a trap and **1** on an uncaught declared failure; a native test reports either as a failed test with status 1. These are current command-line behaviors, not a stable cross-version API.
 
 | Symptom | Trap or report | Remedy |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ The `stockroom-reordered` script probe temporarily replaces `shift_remove` with 
 
 ## Current gaps and their current forms
 
-These are absences in v0.0.28, not feature switches to enable:
+These are absences in v0.0.30, not feature switches to enable:
 
 | Wanted feature | Current form |
 | --- | --- |

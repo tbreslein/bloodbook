@@ -1,6 +1,6 @@
 # Standard Library
 
-This chapter orients you within **Blood v0.0.28**'s standard library. It groups the core types and modules by the problems they solve and calls out ownership, failure, service, and security boundaries. It is not a signature inventory or a catalog of every first-party package.
+This chapter orients you within **Blood v0.0.30**'s standard library. It groups the core types and modules by the problems they solve and calls out ownership, failure, service, and security boundaries. It is not a signature inventory or a catalog of every first-party package.
 
 The [Language Reference](language.md) covers the corresponding syntax and language rules. The Guide's checked programs show complete uses; the pinned tools remain the source for exact current APIs.
 
@@ -20,7 +20,7 @@ blood show --docs std.sys.Host
 - `blood map --sig PATH` lists exported signatures by source file. A symbol or quoted glob narrows the search, as in `blood map --sig 'std.sync.*'`.
 - `blood show --docs SYMBOL` shows one definition's exact signature and documentation. Plain `blood show TYPE` also includes fields or variants and attributes such as `@prelude`.
 
-Other focused cards include `blood guide bytes`, `ownership`, `effects`, `concurrency`, `testing`, `perf`, `ffi`, `naming`, and `traps`. Use `blood guide list` for the current set. These commands also inspect added dependencies, so `blood map --sig 'verify.*'` works after adding `verify`; an unadded package has no local API to inspect.
+Other focused cards include `blood guide bytes`, `ownership`, `effects`, `concurrency`, `testing`, `perf`, `ffi`, `naming`, and `traps`. Use `blood guide list` for the current set. Before adding a first-party package, you can preview its public signatures offline with `blood pkg show verify`. After adding `verify`, use `blood map --sig 'verify.*'` to inspect the project's dependency.
 
 ## Names, modules, and the prelude
 
@@ -144,7 +144,7 @@ Most portable host interaction goes through `std.sys` services. Helpers declare 
 
 `std.os` is the lower-level companion. It includes raw descriptors, target information, argument/environment helpers, and the `std.os.Libc` extern service. `Libc` is **not** supplied by `Host`; using it requires the package's FFI declaration and crosses a native-code trust boundary. Prefer a `std.sys` service when it expresses the operation, both to keep authority narrow and to permit replacement in tests.
 
-Target support remains part of the contract. For example, v0.0.28 WASI provides `std.sys.Stdio`, not the entire `Host` surface, and `PoolTasks` runs inline on single-threaded `wasm32`. See [Effects and Services](../guide/effects.md), [Packages and Application Structure](../guide/packages.md), and [UI and Platform Targets](../guide/ui-and-targets.md). The checked [`notedesk`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/notedesk/main.blood), [`taskleaf`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/taskleaf/main.blood), and [`targetprobe`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/targetprobe/main.blood) programs exercise service replacement, a complete host workflow, and target-specific builds respectively.
+Target support remains part of the contract. For example, v0.0.30 WASI provides `std.sys.Stdio`, not the entire `Host` surface, and `PoolTasks` runs inline on single-threaded `wasm32`. See [Effects and Services](../guide/effects.md), [Packages and Application Structure](../guide/packages.md), and [UI and Platform Targets](../guide/ui-and-targets.md). The checked [`notedesk`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/notedesk/main.blood), [`taskleaf`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/taskleaf/main.blood), and [`targetprobe`](https://tangled.org/tbreslein.tngl.sh/bloodbook/blob/main/examples/targetprobe/main.blood) programs exercise service replacement, a complete host workflow, and target-specific builds respectively.
 
 ## Tasks and synchronization
 
@@ -208,7 +208,7 @@ The same inspection workflow applies after the relevant package is present: `blo
 The library makes several boundaries explicit, but none of them is a blanket production-readiness claim:
 
 - **Hostile collection keys:** ordinary `Map`, `Set`, and `OrderedMap` are unseeded. Choose `SecureMap` deliberately and account for its random-service requirement.
-- **Cryptography and TLS:** v0.0.28 cryptography is early pre-alpha and unaudited, including `std.crypto`, BLAKE3 in `std.hash`, the first-party cryptographic packages, TLS, and dependents such as `jwt`. Do not use them in production. Ordinary `Hash` is a collection hash, not a cryptographic substitute.
+- **Cryptography and TLS:** v0.0.30 cryptography is early pre-alpha and unaudited, including `std.crypto`, BLAKE3 in `std.hash`, the first-party cryptographic packages, TLS, and dependents such as `jwt`. Do not use them in production. Ordinary `Hash` is a collection hash, not a cryptographic substitute.
 - **Native and FFI code:** `std.os.Libc`, C sources, callbacks, and native dependencies cross a trust boundary. Package capability and FFI declarations make authority review visible; they do not sandbox native code from the process's rights.
 - **Service replacement:** `MemFs`, fixed clocks, captured streams, and deterministic schedulers make tests repeatable. Passing those tests does not establish host permissions, durability, timing, networking, or parallel behavior.
 - **Untrusted representations:** validate UTF-8, numeric input, JSON, binary messages, and raw paths at their boundaries. Preserve typed failures and input limits instead of converting every failure into a default.

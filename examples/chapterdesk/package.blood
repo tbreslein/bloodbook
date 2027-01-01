@@ -2,7 +2,7 @@ Package {
     name: "chapterdesk"
     version: "0.1.0"
     entry: "chapterdesk.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
     ffi: Ffi {}
     deps: [Dep { name: "terminal", source: .Blood, caps: [.Env], allow_ffi: true }, Dep { name: "ui.tokens", source: .Blood }, Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true }]
 }

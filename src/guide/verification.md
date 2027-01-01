@@ -6,12 +6,12 @@ In this chapter, we'll generate admission requests from a seed, deliberately bre
 
 ## Create the package and add `verify`
 
-Create a package and pin it to Blood v0.0.28:
+Create a package and pin it to Blood v0.0.30:
 
 ```sh
 blood new airlock
 cd airlock
-blood toolchain use 0.0.28
+blood toolchain use 0.0.30
 blood pkg add verify --test
 blood pkg lock
 ```
@@ -22,7 +22,7 @@ The official `verify` package contains both the property driver and finite-state
 {{#include ../../examples/airlock/package.blood}}
 ```
 
-A `.Blood` dependency follows the compiler's release tag. The first add or fetch needs network access to the official repository. The committed `package.lock` pins `verify` to the `v0.0.28` tag, commit `c3b7430d145ebedb7248e0b92a86780d14c8c211`, and a content hash. Keep that lockfile with the example so a fresh checkout fetches the same package contents rather than whatever happens to be in a local cache.
+A `.Blood` dependency follows the compiler's release tag. The first add or fetch needs network access to the official repository. The committed `package.lock` pins `verify` to the `v0.0.30` tag, commit `c28f09053cb2fdabfd3bd6ee6aa8222ad3614309`, and a content hash. Keep that lockfile with the example so a fresh checkout fetches the same package contents rather than whatever happens to be in a local cache.
 
 After a successful fetch, this checks the locked dependency without network access:
 
